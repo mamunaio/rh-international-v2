@@ -2,7 +2,7 @@ export const vCardsData = {
   "Md-Abu-Sama-Kias": {
     name: "MD ABU SAMA KIAS",
     title: "CEO & CO- FOUNDER",
-    image: "/images/A.Kias.jpg",
+    image: "/images/team/kias-portrait.png",
     whatsapp: "+601164327651",
     email: "a.kias@rhinternationalsc.com",
     website: "http://www.rhinternationalsc.com/",

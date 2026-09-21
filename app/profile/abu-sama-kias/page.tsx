@@ -134,11 +134,11 @@ export default function AbuSamaProfile() {
                   style={{ boxShadow: `0 0 40px hsl(${accentColor} / 0.1)` }}
                 >
                   <Image 
-                    src="/images/A.Kias.jpg" 
+                    src="/images/team/kias-portrait.png" 
                     alt="MD ABU SAMA KIAS" 
                     width={144}
                     height={144}
-                    className="w-full h-full object-cover object-[center_12%]" // Adjusted to perfectly frame the portrait
+                    className="w-full h-full object-cover object-center"
                   />
                 </div>
                 
