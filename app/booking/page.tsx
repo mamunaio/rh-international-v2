@@ -24,7 +24,7 @@ const bookingSchema = z.object({
 
 const experts = [
   { id: "abu-sama-kias", name: "MD ABU SAMA KIAS", role: "CEO & CO- FOUNDER" },
-  { id: "abm-reza", name: "A.B.M. REZA ISLAM", role: "MANAGING DIRECTOR" },
+  { id: "abm-reza", name: "A.B.M. REZA ISLAM", role: "MANAGING DIRECTOR", hidden: true },
   { id: "any", name: "Any Available Expert", role: "Consulting Team" },
 ];
 
@@ -91,7 +91,7 @@ const BookingContent = () => {
     phone: "",
     website: "",
     service: "",
-    expert: expertParam || "any",
+    expert: (expertParam && experts.find(e => e.id === expertParam && !e.hidden)) ? expertParam : "any",
     message: "",
   });
 
@@ -257,7 +257,7 @@ const BookingContent = () => {
                       <label className="block text-xs font-bold text-foreground uppercase tracking-widest mb-3 ml-1">Expert Preference</label>
                       <div className="relative">
                         <select name="expert" value={form.expert} onChange={handleChange} className={`${inputClass("expert")} appearance-none`}>
-                          {experts.map(e => <option key={e.id} value={e.id} className="bg-background text-foreground">{e.name} - {e.role}</option>)}
+                          {experts.filter(e => !e.hidden).map(e => <option key={e.id} value={e.id} className="bg-background text-foreground">{e.name} - {e.role}</option>)}
                         </select>
                         <User className="absolute right-5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
                       </div>

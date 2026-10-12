@@ -16,6 +16,7 @@ export const vCardsData = {
     phoneOnly: true,
     email: "abm@rhinternationalsc.com",
     website: "http://www.rhinternationalsc.com/",
-    linkedin: "https://www.linkedin.com/company/113504182"
+    linkedin: "https://www.linkedin.com/company/113504182",
+    hidden: true
   }
 };

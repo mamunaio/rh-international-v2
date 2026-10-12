@@ -6,6 +6,8 @@ import Link from "next/link";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { useMemo, useRef, useState, useEffect } from "react";
 
+import { notFound } from "next/navigation";
+
 // Particles Component (From Team Page)
 const HeroParticles = () => {
   const [mounted, setMounted] = useState(false);
@@ -43,7 +45,14 @@ const HeroParticles = () => {
   );
 };
 
+// Set to true to hide this profile without deleting the file or code
+const IS_HIDDEN = true;
+
 export default function ABMRezaProfile() {
+  if (IS_HIDDEN) {
+    notFound();
+  }
+
   const ref = useRef<HTMLDivElement>(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);

@@ -48,7 +48,7 @@ export default function VcardPage({ params }: { params: Promise<{ name: string }
   const resolvedParams = use(params);
   const profile = vCardsData[resolvedParams.name as keyof typeof vCardsData];
 
-  if (!profile) {
+  if (!profile || (profile as any).hidden) {
     notFound();
   }
 

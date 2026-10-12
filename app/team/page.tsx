@@ -3,7 +3,7 @@
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
-import { ArrowRight, Award, Briefcase, Globe, Heart, Linkedin, Mail, Sparkles, Target, Users } from "lucide-react";
+import { ArrowRight, Award, Briefcase, CalendarDays, Crown, Globe, Heart, Linkedin, Mail, Sparkles, Target, Users } from "lucide-react";
 import { useMemo, useRef, useState, useEffect } from "react";
 import Link from "next/link";
 import { AnimatedCounter } from "@/components/AnimatedCounter";
@@ -13,23 +13,29 @@ const leadershipMembers = [
     name: "A.B.M. REZA ISLAM",
     role: "MANAGING DIRECTOR",
     bio: "As the visionary Founder of RH International, A.B.M. REZA ISLAM laid the foundation of our company with a focus on trust, excellence, and global service integration. His leadership continues to guide our strategic direction.",
+    shortBio: "Visionary Founder guiding RH International's global strategic direction, trust-first ethos, and cross-border partnerships.",
     initials: "AR",
     image: "/images/team/abm-reza-v2.jpg",
     objectPosition: "center 10%",
     expertise: ["Visionary Leadership", "Global Trade", "Strategic Partnerships"],
     accent: "180 60% 45%",
     slug: "abm-reza",
+    hidden: true,
   },
   {
     name: "MD ABU SAMA KIAS",
     role: "CEO & CO- FOUNDER",
     bio: "As the driving force behind RH International, Abu Sama leads with a simple philosophy: build trust through flawless execution. He oversees our global expansion, ensuring that whether it's navigating complex government tenders or delivering high-end digital solutions, our clients always receive world-class results.",
+    shortBio: "Drives RH International's global expansion, leading high-stakes government tenders, digital innovation, and client trust through flawless execution.",
+    quote: "Build trust through flawless execution. Navigating complex global challenges to deliver world-class results for our partners.",
     initials: "MAS",
     image: "/images/team/kias-portrait.png",
-    objectPosition: "center",
-    expertise: ["Global Strategy", "B2B Growth", "Digital Innovation"],
+    objectPosition: "center 15%",
+    expertise: ["Global Strategy", "Govt e-GP Tenders", "B2B Expansion", "Digital Innovation"],
     accent: "213 55% 50%",
     slug: "abu-sama-kias",
+    email: "a.kias@rhinternationalsc.com",
+    linkedin: "https://www.linkedin.com/company/113504182",
   },
 ];
 
@@ -38,35 +44,43 @@ const teamMembers = [
     name: "Md Mamun Hossain",
     role: "Chief Technology Officer (CTO)",
     bio: "As the Chief Technology Officer at RH International Sourcing Center, Mamun drives the digital strategy across the company’s global operations. Working closely with the executive team, he ensures all technology initiatives perfectly align with broader business goals, from government tenders to travel consultation and procurement. He oversees the architecture of the company’s digital platforms and performance-tracking systems, enabling data-driven decisions that strengthen international service delivery.",
+    shortBio: "Drives RH International's global digital strategy, enterprise platform architecture, and IT operations across tenders and services.",
     initials: "MH",
     image: "/images/team/mamun.jpg",
-    objectPosition: "center",
+    objectPosition: "center 15%",
     expertise: ["Digital Strategy", "IT Operations", "Enterprise Architecture"],
     accent: "280 65% 55%",
     slug: "md-mamun-hossain",
+    email: "mamun@rhinternationalsc.com",
+    linkedin: "https://www.linkedin.com/in/mdmamunhossain-webdev/",
   },
   {
     name: "Fahim Hasan",
     role: "Operations Manager",
     bio: "Fahim oversees our daily operations, ensuring that all our internal processes and client deliverables run smoothly, efficiently, and on schedule.",
+    shortBio: "Oversees daily international operations, ensuring all internal processes, logistics, and client deliverables execute smoothly on schedule.",
     initials: "FH",
     image: "/images/team/Fahim-Hasan.jpeg",
-    objectPosition: "top",
+    objectPosition: "center 10%",
     expertise: ["Operations Management", "Process Optimization", "Client Relations"],
     accent: "35 85% 55%",
     slug: "fahim-hasan",
+    email: "fahim@rhinternationalsc.com",
+    linkedin: "https://www.linkedin.com/in/fahim-hasan003",
   },
   {
     name: "Sheikh Fozle Rabby",
     role: "Office Executive",
-
     bio: "Rabby is the backbone of our office management. He brings precision and dedication to our daily administrative tasks, ensuring a productive environment for everyone.",
+    shortBio: "Leads administrative workflow coordination, office management, and executive support to maintain an agile and productive environment.",
     initials: "MFR",
     image: "/images/team/MD.Fozle Rabbi.jpeg",
-    objectPosition: "center top",
+    objectPosition: "center 15%",
     expertise: ["Office Administration", "Team Support", "Workflow Management"],
     accent: "340 70% 55%",
     slug: "fazly-rabbi",
+    email: "Sheikfazlerabbi101@gmail.com",
+    linkedin: "https://www.linkedin.com/company/113504182",
   },
 ];
 
@@ -136,13 +150,198 @@ const HeroParticles = () => {
   );
 };
 
+// Executive Leadership Spotlight Card (Wide Horizontal Bento)
+const LeadershipSpotlightCard = ({ leader }: { leader: any }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const rotateX = useSpring(useTransform(y, [-0.5, 0.5], [4, -4]), { stiffness: 200, damping: 30 });
+  const rotateY = useSpring(useTransform(x, [-0.5, 0.5], [-4, 4]), { stiffness: 200, damping: 30 });
+
+  const handleMouse = (e: React.MouseEvent) => {
+    if (!ref.current) return;
+    const rect = ref.current.getBoundingClientRect();
+    x.set((e.clientX - rect.left) / rect.width - 0.5);
+    y.set((e.clientY - rect.top) / rect.height - 0.5);
+  };
+  const handleLeave = () => { x.set(0); y.set(0); };
+
+  return (
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y: 40, scale: 0.96 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.8 }}
+      onMouseMove={handleMouse}
+      onMouseLeave={handleLeave}
+      style={{ rotateX, rotateY, transformPerspective: 1200 }}
+      className="w-full max-w-5xl mx-auto group relative"
+    >
+      {/* Outer interactive ambient gradient glow */}
+      <div
+        className="absolute -inset-1 rounded-[2.5rem] opacity-0 group-hover:opacity-100 transition-opacity duration-700 blur-xl pointer-events-none"
+        style={{
+          background: `linear-gradient(135deg, hsl(${leader.accent} / 0.35), transparent 50%, hsl(var(--primary) / 0.25))`
+        }}
+      />
+
+      <div className="relative rounded-[2.5rem] border border-border/30 bg-card/40 backdrop-blur-2xl overflow-hidden shadow-2xl transition-all duration-500 group-hover:border-primary/40 group-hover:bg-card/50">
+        {/* Top multi-color accent line */}
+        <div
+          className="h-1 w-full"
+          style={{ background: `linear-gradient(90deg, transparent, hsl(${leader.accent}), hsl(var(--primary)), transparent)` }}
+        />
+
+        {/* Ambient background glow inside card */}
+        <div
+          className="absolute -top-24 left-1/4 w-96 h-96 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"
+          style={{ background: `radial-gradient(circle, hsl(${leader.accent} / 0.15), transparent 70%)` }}
+        />
+
+        <div className="p-6 sm:p-8 md:p-10 lg:p-12">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-center">
+            {/* Left Column: Portrait Showcase (md:col-span-5) */}
+            <div className="md:col-span-5 relative">
+              <div className="relative w-full aspect-[4/4.8] rounded-3xl overflow-hidden border border-white/10 bg-gradient-to-b from-primary/15 via-background/40 to-background shadow-2xl">
+                <img
+                  src={leader.image}
+                  alt={leader.name}
+                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  style={{ objectPosition: leader.objectPosition || "center 15%" }}
+                />
+
+                {/* Overlays */}
+                <div className="absolute inset-0 bg-gradient-to-t from-card/90 via-transparent to-transparent pointer-events-none" />
+                <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-transparent pointer-events-none" />
+
+                {/* Top-Right Quick Connect Badges */}
+                <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
+                  {leader.linkedin && (
+                    <a
+                      href={leader.linkedin}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="w-9 h-9 rounded-full bg-background/85 backdrop-blur-md border border-white/10 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 hover:scale-110 transition-all shadow-lg"
+                      title="LinkedIn Profile"
+                    >
+                      <Linkedin className="w-4 h-4" />
+                    </a>
+                  )}
+                  {leader.email && (
+                    <a
+                      href={`mailto:${leader.email}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="w-9 h-9 rounded-full bg-background/85 backdrop-blur-md border border-white/10 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 hover:scale-110 transition-all shadow-lg"
+                      title="Send Email"
+                    >
+                      <Mail className="w-4 h-4" />
+                    </a>
+                  )}
+                </div>
+
+                {/* Bottom Status & Role Chips */}
+                <div className="absolute bottom-4 left-4 right-4 z-10 flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-background/85 backdrop-blur-md border border-white/10 text-xs font-semibold text-primary shadow-lg">
+                    <Crown className="w-3.5 h-3.5 text-primary" />
+                    Chief Executive
+                  </span>
+                  <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-background/85 backdrop-blur-md border border-white/10 text-[10px] font-medium text-emerald-400 shadow-md">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    Available
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Column: Founder Story & Leadership (md:col-span-7) */}
+            <div className="md:col-span-7 flex flex-col justify-center">
+              {/* Badge */}
+              <div className="flex flex-wrap items-center gap-2 mb-3">
+                <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs font-bold tracking-wider uppercase">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  {leader.role}
+                </span>
+                <span className="px-3 py-1 rounded-full bg-secondary/30 border border-border/40 text-xs font-medium text-muted-foreground">
+                  Co-Founder & Strategist
+                </span>
+              </div>
+
+              {/* Leader Name */}
+              <h3
+                className="text-3xl sm:text-4xl lg:text-5xl font-bold text-foreground mb-4 tracking-tight group-hover:text-primary transition-colors duration-300"
+                style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+              >
+                {leader.name}
+              </h3>
+
+              {/* Leadership Philosophy Quote */}
+              <div className="border-l-2 border-primary/50 pl-4 py-1.5 mb-5 bg-primary/5 rounded-r-xl">
+                <p className="text-sm sm:text-base font-medium text-foreground/90 italic leading-relaxed">
+                  &ldquo;{leader.quote}&rdquo;
+                </p>
+              </div>
+
+              {/* Full Executive Bio */}
+              <p className="text-muted-foreground text-sm sm:text-base leading-relaxed mb-6">
+                {leader.bio}
+              </p>
+
+              {/* Expertise Tags */}
+              <div className="mb-8">
+                <div className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-3">Core Specializations</div>
+                <div className="flex flex-wrap gap-2">
+                  {leader.expertise.map((skill: string) => (
+                    <span
+                      key={skill}
+                      className="px-3 py-1.5 text-xs font-medium rounded-xl border border-border/40 bg-secondary/25 text-foreground/85 hover:border-primary/40 hover:text-primary transition-colors"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Dual Action CTA Buttons */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
+                <Link href={`/profile/${leader.slug}`} className="flex-1">
+                  <motion.div
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    className="w-full py-3.5 px-6 rounded-xl border border-primary/30 bg-primary/10 text-primary text-sm font-bold flex items-center justify-center gap-2 hover:bg-primary hover:text-primary-foreground hover:shadow-[0_0_25px_hsl(var(--primary)/0.35)] transition-all duration-300"
+                  >
+                    View Executive Profile
+                    <ArrowRight className="w-4 h-4" />
+                  </motion.div>
+                </Link>
+
+                <Link href={`/booking?expert=${leader.slug}`} className="flex-1">
+                  <motion.div
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-primary to-rh-green text-primary-foreground text-sm font-bold flex items-center justify-center gap-2 hover:shadow-[0_0_30px_hsl(var(--primary)/0.5)] transition-all duration-300"
+                  >
+                    <CalendarDays className="w-4 h-4" />
+                    Book Meeting with CEO
+                  </motion.div>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
 // 3D tilt card for member
 const TeamCard = ({ member, index }: { member: any; index: number }) => {
   const ref = useRef<HTMLDivElement>(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
-  const rotateX = useSpring(useTransform(y, [-0.5, 0.5], [8, -8]), { stiffness: 200, damping: 30 });
-  const rotateY = useSpring(useTransform(x, [-0.5, 0.5], [-8, 8]), { stiffness: 200, damping: 30 });
+  const rotateX = useSpring(useTransform(y, [-0.5, 0.5], [6, -6]), { stiffness: 200, damping: 30 });
+  const rotateY = useSpring(useTransform(x, [-0.5, 0.5], [-6, 6]), { stiffness: 200, damping: 30 });
 
   const handleMouse = (e: React.MouseEvent) => {
     if (!ref.current) return;
@@ -162,13 +361,18 @@ const TeamCard = ({ member, index }: { member: any; index: number }) => {
       onMouseMove={handleMouse}
       onMouseLeave={handleLeave}
       style={{ rotateX, rotateY, transformPerspective: 1200 }}
-      className="w-full max-w-lg group h-full"
+      className="w-full max-w-sm group h-full"
     >
-      {/* Gradient border */}
-      <div className="absolute -inset-px rounded-3xl bg-gradient-to-br from-primary/15 via-transparent to-rh-green/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+      {/* Outer interactive border glow */}
+      <div
+        className="absolute -inset-px rounded-[2rem] opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-sm pointer-events-none"
+        style={{
+          background: `linear-gradient(135deg, hsl(${member.accent} / 0.45), transparent 60%, hsl(var(--primary) / 0.35))`
+        }}
+      />
 
-      <div className="relative rounded-3xl border border-border/20 bg-card/30 backdrop-blur-sm overflow-hidden flex flex-col h-full">
-        {/* Top accent */}
+      <div className="relative rounded-[2rem] border border-border/25 bg-card/35 backdrop-blur-xl overflow-hidden flex flex-col h-full shadow-2xl transition-all duration-500 group-hover:border-primary/40 group-hover:bg-card/50">
+        {/* Top accent line */}
         <motion.div
           className="h-1 w-full"
           style={{ background: `linear-gradient(90deg, transparent, hsl(${member.accent}), transparent)` }}
@@ -178,98 +382,112 @@ const TeamCard = ({ member, index }: { member: any; index: number }) => {
           transition={{ duration: 1, delay: 0.3 }}
         />
 
-        {/* Background glow */}
+        {/* Ambient background glow on hover */}
         <div
-          className="absolute top-0 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"
-          style={{ background: `radial-gradient(circle, hsl(${member.accent} / 0.08), transparent 70%)` }}
+          className="absolute top-0 left-1/2 -translate-x-1/2 w-72 h-72 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"
+          style={{ background: `radial-gradient(circle, hsl(${member.accent} / 0.14), transparent 70%)` }}
         />
 
-        <div className="relative p-10 md:p-12 text-center flex-grow flex flex-col">
-          {/* Avatar */}
-          <motion.div
-            whileHover={{ scale: 1.05 }}
-            className="mx-auto mb-8 relative"
-          >
-            {/* Rotating ring */}
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-              className="absolute -inset-2 rounded-full border border-dashed border-primary/20"
+        {/* 1. Portrait Header Frame */}
+        <div className="relative w-full aspect-[4/3.7] overflow-hidden bg-gradient-to-b from-primary/10 via-background/40 to-card">
+          {member.image ? (
+            <img
+              src={member.image}
+              alt={member.name}
+              className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+              style={{ objectPosition: member.objectPosition || "center 15%" }}
             />
-            <div className="w-36 h-36 rounded-full bg-gradient-to-br from-primary/20 via-primary/10 to-transparent border-2 border-primary/30 flex items-center justify-center group-hover:border-primary/50 transition-all duration-500 relative overflow-hidden"
-              style={{ boxShadow: `0 0 40px hsl(${member.accent} / 0.1)` }}
-            >
-              {member.image ? (
-                <img
-                  src={member.image}
-                  alt={member.name}
-                  className="w-full h-full object-cover"
-                  style={{ objectPosition: member.objectPosition || "center" }}
-                />
-              ) : (
-                <span
-                  className="text-4xl font-bold text-gradient-cyan"
-                  style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-                >
-                  {member.initials}
-                </span>
-              )}
+          ) : (
+            <div className="w-full h-full flex items-center justify-center bg-secondary/30">
+              <span className="text-4xl font-bold text-gradient-cyan" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+                {member.initials}
+              </span>
             </div>
-            {/* Online indicator */}
-            <motion.div
-              animate={{ scale: [1, 1.3, 1] }}
-              transition={{ duration: 2, repeat: Infinity }}
-              className="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-emerald-500/80 border-2 border-background"
-            />
-          </motion.div>
+          )}
 
-          {/* Name & Role */}
+          {/* Smooth bottom gradient overlay into card body */}
+          <div className="absolute inset-0 bg-gradient-to-t from-card/95 via-card/30 to-transparent pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-transparent pointer-events-none" />
+
+          {/* Floating Role Badge */}
+          <div className="absolute top-3.5 left-3.5 z-10 flex items-center gap-1.5">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-background/85 backdrop-blur-md border border-white/10 text-xs font-semibold text-primary shadow-lg">
+              <Briefcase className="w-3 h-3 text-primary" />
+              {member.role}
+            </span>
+          </div>
+
+          {/* Floating Quick Action Icons */}
+          <div className="absolute top-3.5 right-3.5 z-10 flex items-center gap-1.5">
+            {member.linkedin && (
+              <a
+                href={member.linkedin}
+                target="_blank"
+                rel="noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="w-8 h-8 rounded-full bg-background/85 backdrop-blur-md border border-white/10 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 hover:scale-110 transition-all shadow-lg"
+                title="LinkedIn Profile"
+              >
+                <Linkedin className="w-3.5 h-3.5" />
+              </a>
+            )}
+            {member.email && (
+              <a
+                href={`mailto:${member.email}`}
+                onClick={(e) => e.stopPropagation()}
+                className="w-8 h-8 rounded-full bg-background/85 backdrop-blur-md border border-white/10 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 hover:scale-110 transition-all shadow-lg"
+                title="Send Email"
+              >
+                <Mail className="w-3.5 h-3.5" />
+              </a>
+            )}
+          </div>
+
+          {/* Active Status Badge */}
+          <div className="absolute bottom-3 right-4 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-background/80 backdrop-blur-md border border-white/10 text-[10px] font-medium text-emerald-400 shadow-md">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            Active
+          </div>
+        </div>
+
+        {/* 2. Card Content Body */}
+        <div className="p-6 pt-3 flex flex-col flex-grow relative z-10">
+          {/* Member Name */}
           <h3
-            className="text-3xl font-bold text-foreground mb-2 tracking-tight"
+            className="text-2xl font-bold text-foreground mb-2 tracking-tight group-hover:text-primary transition-colors duration-300"
             style={{ fontFamily: "'Space Grotesk', sans-serif" }}
           >
             {member.name}
           </h3>
-          <div className="flex justify-center mb-6">
-            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-semibold">
-              <Briefcase className="w-3.5 h-3.5" />
-              {member.role}
-            </span>
-          </div>
-          {member.email && (
-            <div className="flex justify-center mb-6 mt-[-1rem]">
-              <a href={`mailto:${member.email}`} className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors">
-                <Mail className="w-4 h-4" />
-                {member.email}
-              </a>
-            </div>
-          )}
-          <p className="text-muted-foreground text-base leading-relaxed mb-8 max-w-sm mx-auto flex-grow">
-            {member.bio}
+
+          {/* Balanced Bio Snippet */}
+          <p className="text-muted-foreground text-sm leading-relaxed mb-5 min-h-[4.2rem] line-clamp-3">
+            {member.shortBio || member.bio}
           </p>
 
-          {/* Expertise tags */}
-          <div className="flex flex-wrap justify-center gap-2 mb-8">
-            {member.expertise.map((skill, idx) => (
+          {/* Expertise Tags */}
+          <div className="flex flex-wrap gap-1.5 mb-6">
+            {member.expertise.map((skill: string, idx: number) => (
               <motion.span
                 key={skill}
                 initial={{ opacity: 0, scale: 0.9 }}
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
-                transition={{ delay: 0.5 + idx * 0.08 }}
-                whileHover={{ scale: 1.05, borderColor: `hsl(${member.accent} / 0.4)` }}
-                className="px-3.5 py-1.5 text-xs font-medium text-foreground/70 rounded-full border border-border/25 bg-secondary/15"
+                transition={{ delay: 0.2 + idx * 0.05 }}
+                whileHover={{ scale: 1.05, borderColor: `hsl(${member.accent} / 0.5)` }}
+                className="px-2.5 py-1 text-[11px] font-medium rounded-lg border border-border/35 bg-secondary/25 text-foreground/85 group-hover:border-primary/25 transition-all"
               >
                 {skill}
               </motion.span>
             ))}
           </div>
 
+          {/* View Full Profile CTA */}
           <Link href={`/profile/${member.slug}`} className="mt-auto block">
             <motion.div
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
-              className="w-full py-3.5 rounded-xl border border-primary/20 bg-primary/5 text-primary text-sm font-bold flex items-center justify-center gap-2 hover:bg-primary/10 hover:border-primary/40 transition-all duration-300 group-hover:bg-primary/10"
+              className="w-full py-3 rounded-xl border border-primary/25 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent text-primary text-sm font-bold flex items-center justify-center gap-2 hover:bg-primary hover:text-primary-foreground hover:shadow-[0_0_25px_hsl(var(--primary)/0.35)] transition-all duration-300"
             >
               View Full Profile
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -386,10 +604,12 @@ const Team = () => {
             <p className="text-muted-foreground max-w-lg mx-auto">Driving our global strategy with hands-on expertise and a passion for excellence</p>
           </motion.div>
 
-          <div className="flex flex-col md:flex-row justify-center items-center md:items-stretch gap-8">
-            {leadershipMembers.map((member, i) => (
-              <TeamCard key={member.name} member={member} index={i} />
-            ))}
+          <div className="w-full">
+            {leadershipMembers
+              .filter((member) => !member.hidden)
+              .map((leader) => (
+                <LeadershipSpotlightCard key={leader.name} leader={leader} />
+              ))}
           </div>
         </div>
       </section>
@@ -410,9 +630,11 @@ const Team = () => {
           </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 justify-items-center">
-            {teamMembers.map((member, i) => (
-              <TeamCard key={member.name} member={member} index={i} />
-            ))}
+            {teamMembers
+              .filter((member) => !(member as any).hidden)
+              .map((member, i) => (
+                <TeamCard key={member.name} member={member} index={i} />
+              ))}
           </div>
         </div>
       </section>
