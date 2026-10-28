@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { getToken } from 'next-auth/jwt';
 
 export const config = {
   matcher: [
@@ -16,8 +17,27 @@ export const config = {
   ],
 };
 
-export function middleware(req: NextRequest) {
+export async function middleware(req: NextRequest) {
   const url = req.nextUrl;
+
+  // Protect /admin routes: verify session and role at the edge/server level
+  if (url.pathname.startsWith('/admin')) {
+    const token = await getToken({
+      req,
+      secret: process.env.NEXTAUTH_SECRET,
+    });
+
+    if (!token) {
+      const signInUrl = new URL('/auth', req.url);
+      signInUrl.searchParams.set('callbackUrl', url.pathname);
+      return NextResponse.redirect(signInUrl);
+    }
+
+    const tokenRole = (token as { role?: string })?.role;
+    if (tokenRole !== 'admin' && tokenRole !== 'editor') {
+      return NextResponse.redirect(new URL('/', req.url));
+    }
+  }
 
   // Get hostname of request (e.g. vcard.rhinternationalsc.com, rhinternationalsc.com, localhost:3000)
   const hostname = req.headers
