@@ -3,9 +3,31 @@ import nodemailer from 'nodemailer';
 import { format } from 'date-fns';
 import connectToDatabase from '@/lib/db';
 import Booking from '@/models/Booking';
+import {
+  escapeHtml,
+  escapeHtmlMultiline,
+  hasHeaderInjection,
+  sanitizeHeader,
+  isValidEmail,
+  sanitizeUrl,
+  isValidCalendarDate,
+} from '@/lib/email-security';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
+
+interface BookingRequestBody {
+  name?: unknown;
+  email?: unknown;
+  company?: unknown;
+  phone?: unknown;
+  website?: unknown;
+  service?: unknown;
+  expert?: unknown;
+  date?: unknown;
+  time?: unknown;
+  message?: unknown;
+}
 
 export async function GET(request: Request) {
   try {
@@ -16,17 +38,19 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: 'Date is required' }, { status: 400 });
     }
 
+    const dateOnly = date.split('T')[0];
+    if (!isValidCalendarDate(dateOnly)) {
+      return NextResponse.json({ error: 'Invalid calendar date. Expected YYYY-MM-DD' }, { status: 400 });
+    }
+
     await connectToDatabase();
     
-    // Convert to simple YYYY-MM-DD if ISO
-    const dateOnly = date.split('T')[0];
-
     // Find all bookings for this date
     const bookings = await Booking.find({ date: dateOnly }).select('time -_id');
     const bookedSlots = bookings.map(b => b.time);
 
     return NextResponse.json({ bookedSlots });
-  } catch (error) {
+  } catch (error: unknown) {
     console.error('Error fetching booked slots:', error);
     return NextResponse.json({ error: 'Failed to fetch booked slots' }, { status: 500 });
   }
@@ -34,34 +58,139 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const data = await request.json();
-    const dateStr = data.date ? format(new Date(data.date), 'EEEE, MMMM do, yyyy') : 'N/A';
-    const dateOnly = data.date ? data.date.split('T')[0] : '';
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json(
+        { success: false, error: 'Invalid JSON request body' },
+        { status: 400 }
+      );
+    }
 
-    if (!dateOnly || !data.time) {
-      return NextResponse.json({ success: false, error: 'Date and time are required' }, { status: 400 });
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json(
+        { success: false, error: 'Invalid request body' },
+        { status: 400 }
+      );
+    }
+
+    const data = body as BookingRequestBody;
+
+    // Validate required fields and types
+    if (
+      typeof data.name !== 'string' ||
+      typeof data.email !== 'string' ||
+      typeof data.company !== 'string' ||
+      typeof data.phone !== 'string' ||
+      typeof data.service !== 'string' ||
+      typeof data.date !== 'string' ||
+      typeof data.time !== 'string'
+    ) {
+      return NextResponse.json(
+        { success: false, error: 'Required fields are missing or invalid' },
+        { status: 400 }
+      );
+    }
+
+    const trimmedName = data.name.trim();
+    const trimmedEmail = data.email.trim();
+    const trimmedCompany = data.company.trim();
+    const trimmedPhone = data.phone.trim();
+    const trimmedService = data.service.trim();
+    const trimmedTime = data.time.trim();
+    const trimmedExpert = typeof data.expert === 'string' && data.expert.trim() ? data.expert.trim() : 'Any Available Expert';
+    const trimmedWebsite = typeof data.website === 'string' ? data.website.trim() : '';
+    const trimmedMessage = typeof data.message === 'string' ? data.message.trim() : '';
+
+    if (!trimmedName || !trimmedEmail || !trimmedCompany || !trimmedPhone || !trimmedService || !trimmedTime) {
+      return NextResponse.json(
+        { success: false, error: 'Required fields must not be empty' },
+        { status: 400 }
+      );
+    }
+
+    // Length caps
+    if (trimmedName.length > 200 || trimmedCompany.length > 200 || trimmedService.length > 200) {
+      return NextResponse.json(
+        { success: false, error: 'Field length exceeds maximum limit of 200 characters' },
+        { status: 400 }
+      );
+    }
+
+    if (trimmedPhone.length > 50) {
+      return NextResponse.json(
+        { success: false, error: 'Phone number exceeds maximum limit of 50 characters' },
+        { status: 400 }
+      );
+    }
+
+    if (trimmedWebsite.length > 500) {
+      return NextResponse.json(
+        { success: false, error: 'Website URL exceeds maximum limit of 500 characters' },
+        { status: 400 }
+      );
+    }
+
+    if (trimmedMessage.length > 5000) {
+      return NextResponse.json(
+        { success: false, error: 'Message exceeds maximum limit of 5000 characters' },
+        { status: 400 }
+      );
+    }
+
+    // Date validation
+    const dateOnly = data.date.split('T')[0];
+    if (!isValidCalendarDate(dateOnly)) {
+      return NextResponse.json(
+        { success: false, error: 'Invalid calendar date. Expected YYYY-MM-DD' },
+        { status: 400 }
+      );
+    }
+
+    const [year, month, day] = dateOnly.split('-').map(Number);
+    const dateStr = format(new Date(year, month - 1, day), 'EEEE, MMMM do, yyyy');
+
+    // Email validation
+    if (!isValidEmail(trimmedEmail)) {
+      return NextResponse.json(
+        { success: false, error: 'Please provide a valid email address' },
+        { status: 400 }
+      );
+    }
+
+    // Header injection protection
+    if (
+      hasHeaderInjection(trimmedName) ||
+      hasHeaderInjection(trimmedService) ||
+      hasHeaderInjection(trimmedExpert)
+    ) {
+      return NextResponse.json(
+        { success: false, error: 'Invalid characters detected in booking fields' },
+        { status: 400 }
+      );
     }
 
     await connectToDatabase();
 
     // Check if slot is already booked
-    const existingBooking = await Booking.findOne({ date: dateOnly, time: data.time });
+    const existingBooking = await Booking.findOne({ date: dateOnly, time: trimmedTime });
     if (existingBooking) {
       return NextResponse.json({ success: false, error: 'This time slot is already booked' }, { status: 400 });
     }
 
     // Save the new booking
     await Booking.create({
-      name: data.name,
-      email: data.email,
-      company: data.company,
-      phone: data.phone,
-      website: data.website || '',
-      service: data.service,
-      expert: data.expert,
+      name: trimmedName,
+      email: trimmedEmail,
+      company: trimmedCompany,
+      phone: trimmedPhone,
+      website: trimmedWebsite,
+      service: trimmedService,
+      expert: trimmedExpert,
       date: dateOnly,
-      time: data.time,
-      message: data.message || ''
+      time: trimmedTime,
+      message: trimmedMessage || 'No additional message provided.'
     });
     
     let transporter;
@@ -89,6 +218,29 @@ export async function POST(request: Request) {
           pass: testAccount.pass,
         },
       });
+    }
+
+    // Safely escape all fields for HTML template
+    const safeName = escapeHtml(trimmedName);
+    const safeEmail = escapeHtml(trimmedEmail);
+    const safeCompany = escapeHtml(trimmedCompany);
+    const safePhone = escapeHtml(trimmedPhone);
+    const safeService = escapeHtml(trimmedService);
+    const safeExpert = escapeHtml(trimmedExpert);
+    const safeTime = escapeHtml(trimmedTime);
+    const safeDateStr = escapeHtml(dateStr);
+    const safeMessage = escapeHtmlMultiline(trimmedMessage || 'No additional message provided.');
+
+    // Safe URL sanitization for website link
+    let websiteHtml = '<span style="color: #64748b; font-weight: 400;">Not provided</span>';
+    if (trimmedWebsite) {
+      const safeUrl = sanitizeUrl(trimmedWebsite);
+      const safeDisplay = escapeHtml(trimmedWebsite);
+      if (safeUrl) {
+        websiteHtml = `<a href="${escapeHtml(safeUrl)}" style="color: #5A96E3; text-decoration: none;" rel="noopener noreferrer">${safeDisplay}</a>`;
+      } else {
+        websiteHtml = safeDisplay;
+      }
     }
 
     const htmlTemplate = `
@@ -152,23 +304,23 @@ export async function POST(request: Request) {
             <div class="grid">
               <div class="row">
                 <div class="cell cell-label">Full Name</div>
-                <div class="cell cell-value">${data.name}</div>
+                <div class="cell cell-value">${safeName}</div>
               </div>
               <div class="row">
                 <div class="cell cell-label">Email Address</div>
-                <div class="cell cell-value"><a href="mailto:${data.email}" style="color: #5A96E3; text-decoration: none;">${data.email}</a></div>
+                <div class="cell cell-value"><a href="mailto:${safeEmail}" style="color: #5A96E3; text-decoration: none;">${safeEmail}</a></div>
               </div>
               <div class="row">
                 <div class="cell cell-label">Phone / WhatsApp</div>
-                <div class="cell cell-value">${data.phone}</div>
+                <div class="cell cell-value">${safePhone}</div>
               </div>
               <div class="row">
                 <div class="cell cell-label">Company Name</div>
-                <div class="cell cell-value">${data.company}</div>
+                <div class="cell cell-value">${safeCompany}</div>
               </div>
               <div class="row">
                 <div class="cell cell-label">Website / LinkedIn</div>
-                <div class="cell cell-value">${data.website ? `<a href="${data.website.startsWith('http') ? data.website : 'https://' + data.website}" style="color: #5A96E3; text-decoration: none;">${data.website}</a>` : '<span style="color: #64748b; font-weight: 400;">Not provided</span>'}</div>
+                <div class="cell cell-value">${websiteHtml}</div>
               </div>
             </div>
             
@@ -177,26 +329,26 @@ export async function POST(request: Request) {
               <div class="section-title">Meeting Schedule</div>
               <div class="hc-row">
                 <div class="hc-label">Service Type</div>
-                <div class="hc-value">${data.service}</div>
+                <div class="hc-value">${safeService}</div>
               </div>
               <div class="hc-row">
                 <div class="hc-label">Assigned Expert</div>
-                <div class="hc-value" style="color: #f8fafc;">${data.expert}</div>
+                <div class="hc-value" style="color: #f8fafc;">${safeExpert}</div>
               </div>
               <div class="hc-row" style="padding-top: 16px; margin-top: 16px; border-top: 1px dashed rgba(90, 150, 227, 0.2);">
                 <div class="hc-label">Date</div>
-                <div class="hc-value" style="color: #f8fafc;">${dateStr}</div>
+                <div class="hc-value" style="color: #f8fafc;">${safeDateStr}</div>
               </div>
               <div class="hc-row">
                 <div class="hc-label">Time Slot</div>
-                <div class="hc-value" style="font-size: 18px; color: #5A96E3;">${data.time}</div>
+                <div class="hc-value" style="font-size: 18px; color: #5A96E3;">${safeTime}</div>
               </div>
             </div>
             
             <!-- Client Message -->
             <div class="section-title">Client Message</div>
             <div class="message-box">
-              <p class="message-content">"${data.message || 'No additional message provided.'}"</p>
+              <p class="message-content">"${safeMessage}"</p>
             </div>
 
             <!-- Next Steps -->
@@ -218,30 +370,36 @@ export async function POST(request: Request) {
     const senderEmail = process.env.SMTP_USER || (testAccount && testAccount.user) || 'info@rhinternationalsc.com';
 
     let toEmail = 'info@rhinternationalsc.com';
-    if (data.expert === 'MD ABU SAMA KIAS') {
+    if (trimmedExpert === 'MD ABU SAMA KIAS') {
       toEmail = 'a.kias@rhinternationalsc.com';
-    } else if (data.expert === 'A.B.M. REZA ISLAM') {
+    } else if (trimmedExpert === 'A.B.M. REZA ISLAM') {
       toEmail = 'abm@rhinternationalsc.com';
     }
 
+    const safeHeaderSubject = `New Booking Request: ${sanitizeHeader(trimmedName)} - ${sanitizeHeader(trimmedService)}`;
+
     const info = await transporter.sendMail({
-      from: '"RH Booking System" <' + senderEmail + '>',
+      from: `"RH Booking System" <${senderEmail}>`,
       to: toEmail,
-      subject: `New Booking Request: ${data.name} - ${data.service}`,
+      replyTo: trimmedEmail,
+      subject: safeHeaderSubject,
       html: htmlTemplate,
     });
 
     console.log('Message sent: %s', info.messageId);
-    console.log('Preview URL: %s', nodemailer.getTestMessageUrl(info));
+    if (testAccount) {
+      console.log('Preview URL: %s', nodemailer.getTestMessageUrl(info));
+    }
 
     return NextResponse.json({ 
       success: true, 
-      previewUrl: nodemailer.getTestMessageUrl(info) 
+      previewUrl: testAccount ? nodemailer.getTestMessageUrl(info) : undefined 
     });
-    } catch (error: any) {
-      console.error('Error in booking POST:', error);
-      return NextResponse.json({ success: false, error: error.message || 'Failed to send booking request' }, { status: 500 });
-    }
+  } catch (error: unknown) {
+    console.error('Error in booking POST:', error);
+    return NextResponse.json(
+      { success: false, error: 'Failed to process booking request. Please try again later.' },
+      { status: 500 }
+    );
+  }
 }
-
-// Trigger Turbopack rebuild

@@ -1,16 +1,99 @@
 import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
+import {
+  escapeHtml,
+  escapeHtmlMultiline,
+  hasHeaderInjection,
+  sanitizeHeader,
+  isValidEmail,
+} from '@/lib/email-security';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
+interface ContactRequestBody {
+  name?: unknown;
+  email?: unknown;
+  subject?: unknown;
+  message?: unknown;
+}
+
 export async function POST(req: Request) {
   try {
-    const data = await req.json();
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json(
+        { error: 'Invalid JSON request body' },
+        { status: 400 }
+      );
+    }
 
-    if (!data.name || !data.email || !data.subject || !data.message) {
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json(
+        { error: 'Invalid request body' },
+        { status: 400 }
+      );
+    }
+
+    const { name, email, subject, message } = body as ContactRequestBody;
+
+    if (
+      typeof name !== 'string' ||
+      typeof email !== 'string' ||
+      typeof subject !== 'string' ||
+      typeof message !== 'string'
+    ) {
       return NextResponse.json(
         { error: 'All fields are required' },
+        { status: 400 }
+      );
+    }
+
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    const trimmedSubject = subject.trim();
+    const trimmedMessage = message.trim();
+
+    if (!trimmedName || !trimmedEmail || !trimmedSubject || !trimmedMessage) {
+      return NextResponse.json(
+        { error: 'All fields are required' },
+        { status: 400 }
+      );
+    }
+
+    if (trimmedName.length > 200) {
+      return NextResponse.json(
+        { error: 'Name must not exceed 200 characters' },
+        { status: 400 }
+      );
+    }
+
+    if (trimmedSubject.length > 300) {
+      return NextResponse.json(
+        { error: 'Subject must not exceed 300 characters' },
+        { status: 400 }
+      );
+    }
+
+    if (trimmedMessage.length > 10000) {
+      return NextResponse.json(
+        { error: 'Message must not exceed 10000 characters' },
+        { status: 400 }
+      );
+    }
+
+    if (!isValidEmail(trimmedEmail)) {
+      return NextResponse.json(
+        { error: 'Please provide a valid email address' },
+        { status: 400 }
+      );
+    }
+
+    if (hasHeaderInjection(trimmedName) || hasHeaderInjection(trimmedSubject)) {
+      return NextResponse.json(
+        { error: 'Invalid characters detected in header fields' },
         { status: 400 }
       );
     }
@@ -32,7 +115,7 @@ export async function POST(req: Request) {
     } else {
       testAccount = await nodemailer.createTestAccount();
       transporter = nodemailer.createTransport({
-        host: "smtp.ethereal.email",
+        host: 'smtp.ethereal.email',
         port: 587,
         secure: false,
         auth: {
@@ -43,6 +126,13 @@ export async function POST(req: Request) {
     }
 
     const senderEmail = process.env.SMTP_USER || (testAccount && testAccount.user) || 'info@rhinternationalsc.com';
+
+    // HTML sanitization - ensure all user-supplied content is safely escaped
+    const safeName = escapeHtml(trimmedName);
+    const safeEmail = escapeHtml(trimmedEmail);
+    const safeSubject = escapeHtml(trimmedSubject);
+    const safeMessageHtml = escapeHtmlMultiline(trimmedMessage);
+    const safeHeaderSubject = sanitizeHeader(trimmedSubject);
 
     const htmlTemplate = `
       <!DOCTYPE html>
@@ -75,21 +165,21 @@ export async function POST(req: Request) {
             <p class="greeting">You have received a new message from your website contact form.</p>
             
             <div class="message-box">
-              "${data.message.replace(/\n/g, '<br>')}"
+              "${safeMessageHtml}"
             </div>
 
             <table class="details-table">
               <tr class="row">
                 <td class="label">Name</td>
-                <td class="value">${data.name}</td>
+                <td class="value">${safeName}</td>
               </tr>
               <tr class="row">
                 <td class="label">Email</td>
-                <td class="value"><a href="mailto:${data.email}" style="color: #3b82f6; text-decoration: none;">${data.email}</a></td>
+                <td class="value"><a href="mailto:${safeEmail}" style="color: #3b82f6; text-decoration: none;">${safeEmail}</a></td>
               </tr>
               <tr class="row">
                 <td class="label">Subject</td>
-                <td class="value">${data.subject}</td>
+                <td class="value">${safeSubject}</td>
               </tr>
             </table>
           </div>
@@ -104,7 +194,8 @@ export async function POST(req: Request) {
     const info = await transporter.sendMail({
       from: `"RH Contact Form" <${senderEmail}>`,
       to: 'info@rhinternationalsc.com',
-      subject: `New Message: ${data.subject}`,
+      replyTo: trimmedEmail,
+      subject: `New Message: ${safeHeaderSubject}`,
       html: htmlTemplate,
     });
 
@@ -114,10 +205,10 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ success: true }, { status: 200 });
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Contact submission error:', error);
     return NextResponse.json(
-      { error: error.message || 'Internal server error' },
+      { error: 'Failed to process contact submission. Please try again later.' },
       { status: 500 }
     );
   }
