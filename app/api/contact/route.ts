@@ -7,6 +7,7 @@ import {
   sanitizeHeader,
   isValidEmail,
 } from '@/lib/email-security';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limiter';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -20,6 +21,20 @@ interface ContactRequestBody {
 
 export async function POST(req: Request) {
   try {
+    const clientIp = getClientIp(req);
+    const rateLimit = checkRateLimit('contact', clientIp, 5, 60 * 60 * 1000);
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        { error: 'Too many contact form submissions. Please try again later.' },
+        {
+          status: 429,
+          headers: {
+            'Retry-After': String(rateLimit.retryAfter),
+          },
+        }
+      );
+    }
+
     let body: unknown;
     try {
       body = await req.json();

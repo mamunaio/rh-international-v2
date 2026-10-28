@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import connectToDatabase from '@/lib/db';
 import User from '@/models/User';
 import { isValidEmail } from '@/lib/email-security';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limiter';
 
 interface RegisterRequestBody {
   email?: unknown;
@@ -12,6 +13,20 @@ interface RegisterRequestBody {
 
 export async function POST(req: Request) {
   try {
+    const clientIp = getClientIp(req);
+    const rateLimit = checkRateLimit('register', clientIp, 5, 15 * 60 * 1000);
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        { error: 'Too many registration attempts. Please try again later.' },
+        {
+          status: 429,
+          headers: {
+            'Retry-After': String(rateLimit.retryAfter),
+          },
+        }
+      );
+    }
+
     let body: unknown;
     try {
       body = await req.json();

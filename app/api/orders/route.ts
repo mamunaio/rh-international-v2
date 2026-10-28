@@ -5,6 +5,7 @@ import connectToDatabase from '@/lib/db';
 import { authOptions } from '@/lib/auth';
 import Order from '@/models/Order';
 import Product, { IProduct } from '@/models/Product';
+import { checkRateLimit } from '@/lib/rate-limiter';
 
 const MAX_ITEMS_COUNT = 50;
 const MAX_ITEM_QUANTITY = 100;
@@ -21,6 +22,25 @@ export async function POST(req: Request) {
 
     if (!session || !session.user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const userObj = session.user as AuthUser;
+    const customerId = userObj.id || userObj.email;
+    if (!customerId) {
+      return NextResponse.json({ error: 'Unable to resolve authenticated customer identity' }, { status: 400 });
+    }
+
+    const rateLimit = checkRateLimit('orders-post', String(customerId), 10, 60 * 60 * 1000);
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        { error: 'Too many orders created. Please try again later.' },
+        {
+          status: 429,
+          headers: {
+            'Retry-After': String(rateLimit.retryAfter),
+          },
+        }
+      );
     }
 
     let body: unknown;
@@ -156,12 +176,6 @@ export async function POST(req: Request) {
 
     const calculatedTotal = Number(((subtotalCents + shippingCents + taxCents) / 100).toFixed(2));
 
-    const userObj = session.user as AuthUser;
-    const customerId = userObj.id || userObj.email;
-    if (!customerId) {
-      return NextResponse.json({ error: 'Unable to resolve authenticated customer identity' }, { status: 400 });
-    }
-
     const newOrder = await Order.create({
       customer_id: String(customerId),
       items: authoritativeItems,
@@ -184,9 +198,27 @@ export async function GET() {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    const userObj = session.user as AuthUser;
+    const customerId = userObj.id || userObj.email;
+    if (!customerId) {
+      return NextResponse.json({ error: 'Unable to resolve authenticated customer identity' }, { status: 400 });
+    }
+
+    const rateLimit = checkRateLimit('orders-get', String(customerId), 60, 60 * 1000);
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        { error: 'Too many requests. Please try again later.' },
+        {
+          status: 429,
+          headers: {
+            'Retry-After': String(rateLimit.retryAfter),
+          },
+        }
+      );
+    }
+
     await connectToDatabase();
 
-    const userObj = session.user as AuthUser;
     const userRole = userObj.role;
     const userId = userObj.id;
     const userEmail = userObj.email;
