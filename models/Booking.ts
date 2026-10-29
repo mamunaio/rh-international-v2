@@ -71,4 +71,7 @@ const BookingSchema = new mongoose.Schema<IBooking>(
   }
 );
 
+// Database-enforced compound unique index: slot is unique by date, time, and consultant
+BookingSchema.index({ date: 1, time: 1, expert: 1 }, { unique: true });
+
 export default mongoose.models.Booking as mongoose.Model<IBooking> || mongoose.model<IBooking>('Booking', BookingSchema);

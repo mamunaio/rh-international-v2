@@ -48,6 +48,7 @@ export async function GET(request: Request) {
 
     const { searchParams } = new URL(request.url);
     const date = searchParams.get('date');
+    const expert = searchParams.get('expert');
 
     if (!date) {
       return NextResponse.json({ error: 'Date is required' }, { status: 400 });
@@ -59,9 +60,14 @@ export async function GET(request: Request) {
     }
 
     await connectToDatabase();
-    
-    // Find all bookings for this date
-    const bookings = await Booking.find({ date: dateOnly }).select('time -_id');
+
+    const filter: Record<string, string> = { date: dateOnly };
+    if (expert && typeof expert === 'string' && expert.trim()) {
+      filter.expert = expert.trim();
+    }
+
+    // Find all bookings for this date (and expert, if specified)
+    const bookings = await Booking.find(filter).select('time -_id');
     const bookedSlots = bookings.map(b => b.time);
 
     return NextResponse.json({ bookedSlots });
@@ -200,54 +206,73 @@ export async function POST(request: Request) {
       );
     }
 
+    // Validate SMTP configuration before proceeding to prevent unnotified bookings
+    const smtpHost = process.env.SMTP_HOST;
+    const smtpUser = process.env.SMTP_USER;
+    const smtpPass = process.env.SMTP_PASS;
+
+    if (!smtpHost || !smtpUser || !smtpPass) {
+      console.error('Booking email dispatch failed: SMTP configuration is missing or incomplete');
+      return NextResponse.json(
+        { success: false, error: 'Service temporarily unavailable. Please try again later.' },
+        { status: 500 }
+      );
+    }
+
     await connectToDatabase();
 
-    // Check if slot is already booked
-    const existingBooking = await Booking.findOne({ date: dateOnly, time: trimmedTime });
-    if (existingBooking) {
-      return NextResponse.json({ success: false, error: 'This time slot is already booked' }, { status: 400 });
-    }
-
-    // Save the new booking
-    await Booking.create({
-      name: trimmedName,
-      email: trimmedEmail,
-      company: trimmedCompany,
-      phone: trimmedPhone,
-      website: trimmedWebsite,
-      service: trimmedService,
-      expert: trimmedExpert,
+    // Check if slot is already booked for the selected consultant
+    const existingBooking = await Booking.findOne({
       date: dateOnly,
       time: trimmedTime,
-      message: trimmedMessage || 'No additional message provided.'
+      expert: trimmedExpert,
     });
-    
-    let transporter;
-    let testAccount;
-    
-    if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
-      transporter = nodemailer.createTransport({
-        host: process.env.SMTP_HOST,
-        port: Number(process.env.SMTP_PORT) || 465,
-        secure: true, // true for 465, false for other ports
-        auth: {
-          user: process.env.SMTP_USER,
-          pass: process.env.SMTP_PASS,
-        },
-      });
-    } else {
-      // Fallback to ethereal for testing if env vars are missing
-      testAccount = await nodemailer.createTestAccount();
-      transporter = nodemailer.createTransport({
-        host: testAccount.smtp.host,
-        port: testAccount.smtp.port,
-        secure: testAccount.smtp.secure,
-        auth: {
-          user: testAccount.user,
-          pass: testAccount.pass,
-        },
-      });
+    if (existingBooking) {
+      return NextResponse.json(
+        { success: false, error: 'This time slot is already booked for the selected consultant' },
+        { status: 409 }
+      );
     }
+
+    // Save the new booking with database-enforced compound index protection
+    try {
+      await Booking.create({
+        name: trimmedName,
+        email: trimmedEmail,
+        company: trimmedCompany,
+        phone: trimmedPhone,
+        website: trimmedWebsite,
+        service: trimmedService,
+        expert: trimmedExpert,
+        date: dateOnly,
+        time: trimmedTime,
+        message: trimmedMessage || 'No additional message provided.'
+      });
+    } catch (err: unknown) {
+      const mongoErr = err as { code?: number };
+      if (mongoErr && mongoErr.code === 11000) {
+        return NextResponse.json(
+          { success: false, error: 'This time slot is already booked for the selected consultant' },
+          { status: 409 }
+        );
+      }
+      throw err;
+    }
+
+    const port = Number(process.env.SMTP_PORT) || 465;
+    const secure = port === 465;
+
+    const transporter = nodemailer.createTransport({
+      host: smtpHost,
+      port,
+      secure,
+      auth: {
+        user: smtpUser,
+        pass: smtpPass,
+      },
+    });
+
+    const senderEmail = smtpUser;
 
     // Safely escape all fields for HTML template
     const safeName = escapeHtml(trimmedName);
@@ -396,8 +421,6 @@ export async function POST(request: Request) {
       </html>
     `;
 
-    const senderEmail = process.env.SMTP_USER || (testAccount && testAccount.user) || 'info@rhinternationalsc.com';
-
     let toEmail = 'info@rhinternationalsc.com';
     if (trimmedExpert === 'MD ABU SAMA KIAS') {
       toEmail = 'a.kias@rhinternationalsc.com';
@@ -407,7 +430,7 @@ export async function POST(request: Request) {
 
     const safeHeaderSubject = `New Booking Request: ${sanitizeHeader(trimmedName)} - ${sanitizeHeader(trimmedService)}`;
 
-    const info = await transporter.sendMail({
+    await transporter.sendMail({
       from: `"RH Booking System" <${senderEmail}>`,
       to: toEmail,
       replyTo: trimmedEmail,
@@ -415,15 +438,7 @@ export async function POST(request: Request) {
       html: htmlTemplate,
     });
 
-    console.log('Message sent: %s', info.messageId);
-    if (testAccount) {
-      console.log('Preview URL: %s', nodemailer.getTestMessageUrl(info));
-    }
-
-    return NextResponse.json({ 
-      success: true, 
-      previewUrl: testAccount ? nodemailer.getTestMessageUrl(info) : undefined 
-    });
+    return NextResponse.json({ success: true });
   } catch (error: unknown) {
     console.error('Error in booking POST:', error);
     return NextResponse.json(

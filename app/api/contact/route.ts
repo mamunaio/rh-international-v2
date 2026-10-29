@@ -114,33 +114,32 @@ export async function POST(req: Request) {
     }
 
     // Configure Nodemailer
-    let transporter;
-    let testAccount;
+    const smtpHost = process.env.SMTP_HOST;
+    const smtpUser = process.env.SMTP_USER;
+    const smtpPass = process.env.SMTP_PASS;
 
-    if (process.env.SMTP_HOST) {
-      transporter = nodemailer.createTransport({
-        host: process.env.SMTP_HOST,
-        port: parseInt(process.env.SMTP_PORT || '587'),
-        secure: process.env.SMTP_PORT === '465',
-        auth: {
-          user: process.env.SMTP_USER,
-          pass: process.env.SMTP_PASS,
-        },
-      });
-    } else {
-      testAccount = await nodemailer.createTestAccount();
-      transporter = nodemailer.createTransport({
-        host: 'smtp.ethereal.email',
-        port: 587,
-        secure: false,
-        auth: {
-          user: testAccount.user,
-          pass: testAccount.pass,
-        },
-      });
+    if (!smtpHost || !smtpUser || !smtpPass) {
+      console.error('Contact email dispatch failed: SMTP configuration is missing or incomplete');
+      return NextResponse.json(
+        { error: 'Service temporarily unavailable. Please try again later.' },
+        { status: 500 }
+      );
     }
 
-    const senderEmail = process.env.SMTP_USER || (testAccount && testAccount.user) || 'info@rhinternationalsc.com';
+    const port = Number(process.env.SMTP_PORT) || 465;
+    const secure = port === 465;
+
+    const transporter = nodemailer.createTransport({
+      host: smtpHost,
+      port,
+      secure,
+      auth: {
+        user: smtpUser,
+        pass: smtpPass,
+      },
+    });
+
+    const senderEmail = smtpUser;
 
     // HTML sanitization - ensure all user-supplied content is safely escaped
     const safeName = escapeHtml(trimmedName);
@@ -206,17 +205,13 @@ export async function POST(req: Request) {
       </html>
     `;
 
-    const info = await transporter.sendMail({
+    await transporter.sendMail({
       from: `"RH Contact Form" <${senderEmail}>`,
       to: 'info@rhinternationalsc.com',
       replyTo: trimmedEmail,
       subject: `New Message: ${safeHeaderSubject}`,
       html: htmlTemplate,
     });
-
-    if (testAccount) {
-      console.log('Preview URL: %s', nodemailer.getTestMessageUrl(info));
-    }
 
     return NextResponse.json({ success: true }, { status: 200 });
 
