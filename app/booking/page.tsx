@@ -58,32 +58,6 @@ const BookingContent = () => {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [focusedField, setFocusedField] = useState<string | null>(null);
   
-  const [bookedSlots, setBookedSlots] = useState<string[]>([]);
-  const [loadingSlots, setLoadingSlots] = useState(false);
-
-  useEffect(() => {
-    const fetchBookedSlots = async () => {
-      if (!date) return;
-      setLoadingSlots(true);
-      try {
-        const dateOnly = format(date, 'yyyy-MM-dd');
-        const res = await fetch(`/api/booking?date=${dateOnly}`, { cache: 'no-store' });
-        if (res.ok) {
-          const data = await res.json();
-          setBookedSlots(data.bookedSlots || []);
-        } else {
-          setBookedSlots([]);
-        }
-      } catch (err) {
-        console.error("Failed to fetch booked slots", err);
-        setBookedSlots([]);
-      } finally {
-        setLoadingSlots(false);
-      }
-    };
-    fetchBookedSlots();
-  }, [date]);
-
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -95,9 +69,81 @@ const BookingContent = () => {
     message: "",
   });
 
+  const [bookedSlots, setBookedSlots] = useState<string[]>([]);
+  const [loadingSlots, setLoadingSlots] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    const controller = new AbortController();
+
+    const fetchBookedSlots = async () => {
+      if (!date) {
+        setBookedSlots([]);
+        return;
+      }
+      setLoadingSlots(true);
+      try {
+        const dateOnly = format(date, 'yyyy-MM-dd');
+        const selectedExpert = experts.find((e) => e.id === form.expert);
+        const expertParam =
+          selectedExpert && selectedExpert.id !== 'any'
+            ? `&expert=${encodeURIComponent(selectedExpert.name)}`
+            : '';
+
+        const res = await fetch(`/api/booking?date=${dateOnly}${expertParam}`, {
+          cache: 'no-store',
+          signal: controller.signal,
+        });
+
+        if (cancelled) return;
+
+        if (res.ok) {
+          const data = await res.json();
+          if (!cancelled) {
+            const slots = Array.isArray(data.bookedSlots) ? data.bookedSlots : [];
+            setBookedSlots(slots);
+            setSelectedTime((prev) => (prev && slots.includes(prev) ? null : prev));
+          }
+        } else {
+          if (!cancelled) {
+            setBookedSlots([]);
+          }
+        }
+      } catch (err: unknown) {
+        if (err instanceof Error && err.name === 'AbortError') {
+          return;
+        }
+        if (!cancelled) {
+          console.error("Failed to fetch booked slots", err);
+          setBookedSlots([]);
+        }
+      } finally {
+        if (!cancelled) {
+          setLoadingSlots(false);
+        }
+      }
+    };
+
+    fetchBookedSlots();
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [date, form.expert]);
+
+  const handleDateSelect = (newDate: Date | undefined) => {
+    setDate(newDate);
+    setSelectedTime(null);
+  };
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
-    setErrors((prev) => ({ ...prev, [e.target.name]: "" }));
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+    setErrors((prev) => ({ ...prev, [name]: "" }));
+    if (name === "expert") {
+      setSelectedTime(null);
+    }
   };
 
   const handleNextStep = () => {
@@ -123,6 +169,15 @@ const BookingContent = () => {
     }
     if (!selectedTime) {
       toast({ title: "Select a Time", description: "Please select a preferred time slot.", variant: "destructive" });
+      return;
+    }
+    if (bookedSlots.includes(selectedTime)) {
+      toast({
+        title: "Time Slot Unavailable",
+        description: "The selected time slot is already booked. Please choose another time.",
+        variant: "destructive",
+      });
+      setSelectedTime(null);
       return;
     }
 
@@ -317,7 +372,7 @@ const BookingContent = () => {
                       <Calendar
                         mode="single"
                         selected={date}
-                        onSelect={setDate}
+                        onSelect={handleDateSelect}
                         disabled={(date) => {
                           const today = new Date();
                           today.setHours(0, 0, 0, 0);
