@@ -3,8 +3,10 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUp } from "lucide-react";
+import { usePathname } from "next/navigation";
 
 const BackToTop = () => {
+  const pathname = usePathname();
   const [isVisible, setIsVisible] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
 
@@ -50,7 +52,7 @@ const BackToTop = () => {
           whileHover={{ scale: 1.1, y: -4 }}
           whileTap={{ scale: 0.95 }}
           onClick={scrollToTop}
-          className="fixed bottom-6 right-6 z-50 w-12 h-12 rounded-full flex items-center justify-center bg-background/80 backdrop-blur-md border border-border/50 shadow-xl hover:shadow-[0_0_20px_hsl(var(--primary)/0.25)] dark:hover:shadow-[0_0_20px_rgba(0,255,255,0.3)] transition-shadow duration-300 group focus:outline-none"
+          className={(pathname === "/" ? "hidden lg:flex " : "flex ") + "fixed bottom-6 right-6 z-50 w-12 h-12 rounded-full items-center justify-center bg-background/80 backdrop-blur-md border border-border/50 shadow-xl hover:shadow-[0_0_20px_hsl(var(--primary)/0.25)] dark:hover:shadow-[0_0_20px_rgba(0,255,255,0.3)] transition-shadow duration-300 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"}
           aria-label="Back to top"
         >
           {/* Progress Circular Ring */}

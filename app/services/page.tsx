@@ -1,15 +1,15 @@
 "use client";
 
-import { motion } from "framer-motion";
+import Image from "next/image";
 import Link from "next/link";
 import {
-  Landmark, Monitor, Plane, Building2, Lightbulb,
-  ArrowRight, Globe, Target, CheckCircle2, Rocket, Search, Zap, Users, ShieldCheck
+  ArrowRight, Building2, Globe, Landmark, Lightbulb, Monitor, Plane,
+  Rocket, Search, ShieldCheck, Target, Users, Zap,
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import { AnimatedCounter } from "@/components/AnimatedCounter";
-import Image from "next/image";
+import HomepageFooter from "@/components/HomepageFooter";
+import cardStyles from "@/components/HomepageCards.module.css";
+import { cn } from "@/lib/utils";
 
 const services = [
   {
@@ -19,8 +19,7 @@ const services = [
     path: "/services/govt-tender",
     tag: "Procurement",
     stats: "98% Win Rate",
-    span: "lg:col-span-2",
-    image: "/portfolio/services/govt.png"
+    image: "/images/home-services/tenders.webp"
   },
   {
     title: "IT Solution",
@@ -29,8 +28,7 @@ const services = [
     path: "/services/it-solution",
     tag: "Technology",
     stats: "99.9% Uptime",
-    span: "lg:col-span-1",
-    image: "/portfolio/services/it.png"
+    image: "/images/home-services/it.webp"
   },
   {
     title: "Cyber Security & Auditing",
@@ -39,8 +37,7 @@ const services = [
     path: "/services/cyber-security",
     tag: "Security",
     stats: "OWASP Compliant",
-    span: "lg:col-span-1",
-    image: "/images/services/cyber_dashboard.png"
+    image: "/images/home-services/cyber.webp"
   },
   {
     title: "Travel Consultation",
@@ -49,8 +46,7 @@ const services = [
     path: "/services/travel-consultation",
     tag: "Immigration",
     stats: "200+ Visas Approved",
-    span: "lg:col-span-2",
-    image: "/portfolio/services/travel.png"
+    image: "/images/home-services/travel.webp"
   },
   {
     title: "Solar Panel Service",
@@ -59,8 +55,7 @@ const services = [
     path: "/services/solar-panel",
     tag: "Energy",
     stats: "Cost Efficient",
-    span: "lg:col-span-1",
-    image: "/portfolio/solar/commercial.png"
+    image: "/images/home-services/solar.webp"
   },
   {
     title: "Global Manpower",
@@ -69,8 +64,7 @@ const services = [
     path: "/services/manpower",
     tag: "Recruitment",
     stats: "98% Success",
-    span: "lg:col-span-2",
-    image: "/images/services/manpower.png"
+    image: "/images/home-services/manpower.webp"
   },
   {
     title: "Digital Service",
@@ -79,8 +73,7 @@ const services = [
     path: "/services/digital-service",
     tag: "Digital",
     stats: "320% ROI",
-    span: "lg:col-span-2",
-    image: "/portfolio/services/digital.png"
+    image: "/images/home-services/digital.webp"
   },
   {
     title: "Dubai Office",
@@ -89,8 +82,7 @@ const services = [
     path: "/services/dubai-office",
     tag: "UAE Operations",
     stats: "Fast-track Setup",
-    span: "lg:col-span-1",
-    image: "/portfolio/services/dubai.png"
+    image: "/images/hero/dubai-city.webp"
   }
 ];
 
@@ -112,187 +104,144 @@ const processSteps = [
   }
 ];
 
-const ServicesIndex = () => (
-  <div className="min-h-screen bg-background relative overflow-hidden">
-    <div className="fixed inset-0 mesh-gradient pointer-events-none" />
-    <Navbar />
+const container = "mx-auto w-full max-w-[68rem]";
+const section = "px-5 py-9 sm:px-8 lg:py-13";
+const typeface = "[font-family:'Space_Grotesk',sans-serif]";
+const focus = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary";
+const panel = "rounded-[20px_7px_20px_7px] border border-border bg-card dark:border-[#2b4052] dark:bg-[#122235]";
+const button = "inline-flex min-h-11 items-center justify-center gap-2 rounded-[12px_5px_12px_5px] bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground hover:bg-primary/90";
 
-    {/* Cinematic Hero */}
-    <section className="relative z-10 pt-40 pb-12 md:pb-16 px-6 overflow-hidden">
-      {/* Background Animated Orb */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-[radial-gradient(circle,hsl(var(--primary)/0.08),transparent_60%)] blur-[100px] animate-pulse pointer-events-none" />
-
-      <div className="max-w-6xl mx-auto text-center relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/20 bg-primary/10 mb-8 backdrop-blur-md">
-            <Globe className="w-4 h-4 text-primary" />
-            <span className="text-xs text-primary font-bold tracking-widest uppercase">Global Expertise</span>
+function ServiceCard({ service, featured = false }: { service: (typeof services)[number]; featured?: boolean }) {
+  return (
+    <li className={cn("min-w-0", featured && "sm:col-span-2 lg:col-span-3")}>
+      <Link
+        href={service.path}
+        data-home-card=""
+        className={cn(
+          "group grid h-full", panel, focus,
+          featured && "border-primary/40 sm:grid-cols-[1.05fr_1fr] dark:border-primary/40",
+        )}
+      >
+        <div className={cn(
+          "relative aspect-[16/9] overflow-hidden rounded-t-[inherit] bg-muted",
+          featured && "sm:aspect-auto sm:min-h-72 sm:rounded-l-[inherit] sm:rounded-tr-none",
+        )}>
+          <Image src={service.image} alt="" fill sizes={featured
+            ? "(min-width: 1100px) 540px, (min-width: 640px) 50vw, 100vw"
+            : "(min-width: 1100px) 345px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"} className="object-cover" />
+        </div>
+        <div className={cn("flex min-w-0 flex-col items-start gap-3 p-5", featured && "justify-center sm:p-8 lg:p-10")}>
+          <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary/80">
+            <service.icon aria-hidden="true" size={16} className="text-primary" />
+            {service.tag}
+          </span>
+          <h3 className={cn("text-xl font-bold leading-tight text-foreground", typeface, featured && "text-2xl lg:text-3xl")}>{service.title}</h3>
+          <p className="text-sm leading-relaxed text-muted-foreground">{service.desc}</p>
+          <div className="mt-auto flex w-full items-center justify-between gap-3 border-t border-border pt-3">
+            <span className="text-xs font-bold text-foreground/80">{service.stats}</span>
+            <span data-home-card-icon="" className="grid size-9 shrink-0 place-items-center rounded-[9px_4px_9px_4px] border border-primary/20 bg-primary/10">
+              <ArrowRight aria-hidden="true" size={16} />
+            </span>
           </div>
-          <h1
-            className="text-4xl md:text-6xl font-bold tracking-tight mb-8 leading-[1.1]"
-            style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-          >
-            What We <br className="md:hidden" />
-            <span className="text-gradient-cyan drop-shadow-[0_0_20px_rgba(34,211,238,0.2)]">Deliver.</span>
-          </h1>
-          <p className="text-muted-foreground text-base max-w-2xl mx-auto leading-relaxed">
-            Comprehensive B2B & B2C solutions spanning procurement, manufacturing,
-            technology, immigration, and digital transformation across 5+ countries.
-          </p>
-        </motion.div>
-      </div>
-    </section>
+        </div>
+      </Link>
+    </li>
+  );
+}
 
-    {/* Premium Bento Grid */}
-    <section className="relative z-10 py-12 md:py-16 px-6">
-      <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {services.map((service, i) => (
-          <motion.div
-            key={service.path}
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: i * 0.1 }}
-            whileHover={{ y: -5 }}
-            className={`group relative rounded-[2rem] bg-card/40 backdrop-blur-xl border border-border/40 overflow-hidden flex flex-col shadow-lg ${service.span}`}
-          >
-            {/* Background Image */}
-            {service.image && (
-              <>
-                <Image 
-                  src={service.image} 
-                  alt={service.title}
-                  fill
-                  className="object-cover opacity-20 group-hover:opacity-30 transition-all duration-700 group-hover:scale-110 pointer-events-none"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/60 to-background/30 pointer-events-none" />
-              </>
-            )}
+export default function ServicesIndex() {
+  const [tender, ...otherServices] = services;
 
-            {/* Glowing Neon Hover Background */}
-            <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-cyan-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
-            
-            <Link href={service.path} className="relative z-10 p-8 md:p-10 flex flex-col h-full cursor-pointer">
-              {/* Header */}
-              <div className="flex justify-between items-start mb-8">
-                <div className="w-14 h-14 rounded-2xl bg-card/50 border border-primary/20 flex items-center justify-center group-hover:bg-primary/20 group-hover:shadow-[0_0_20px_hsl(var(--primary)/0.3)] transition-all duration-500 backdrop-blur-md">
-                  <service.icon className="w-6 h-6 text-primary group-hover:text-cyan-400 transition-colors" />
-                </div>
-                <div className="hidden sm:flex items-center gap-2 text-[10px] font-bold text-primary/80 uppercase tracking-widest bg-primary/10 border border-primary/20 px-3 py-1.5 rounded-xl backdrop-blur-sm">
-                  {service.tag}
-                </div>
-              </div>
+  return (
+    <div id="services-top" className={cn("relative isolate min-h-screen overflow-x-clip bg-background", cardStyles.cards)}>
+      <Navbar />
+      <main className="relative z-10">
+        <section aria-labelledby="procurement-heading" className="bg-[radial-gradient(ellipse_at_top_right,hsl(var(--primary)/0.10),transparent_68%)] px-5 pb-9 pt-28 sm:px-8 lg:pb-13 lg:pt-36">
+          <div className={cn(container, "grid items-center gap-7 md:grid-cols-[1fr_1.05fr] lg:gap-14")}>
+            <div className="min-w-0">
+              <p className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+                <Globe aria-hidden="true" size={16} /> Global Expertise
+              </p>
+              <h1 id="procurement-heading" className={cn("text-balance text-[clamp(2.5rem,6vw,4.5rem)] font-bold leading-[1.04] tracking-tight", typeface)}>
+                What We <span className="text-gradient-cyan">Deliver.</span>
+              </h1>
+              <p className="mt-5 max-w-lg text-base leading-relaxed text-muted-foreground">
+                Comprehensive B2B &amp; B2C solutions spanning procurement, manufacturing,
+                technology, immigration, and digital transformation across 5+ countries.
+              </p>
+              <a href="#procurement-services" data-home-button="" className={cn(button, focus, "mt-6 w-full sm:w-auto")}>
+                Explore Services <ArrowRight data-home-button-arrow="" aria-hidden="true" size={17} />
+              </a>
+            </div>
+            <div className="relative aspect-[16/10] overflow-hidden rounded-[26px_8px_26px_8px] border border-border bg-muted">
+              <Image
+                src="/images/case-studies/procurement.webp"
+                alt=""
+                fill
+                preload
+                sizes="(min-width: 1100px) 535px, (min-width: 768px) 50vw, 100vw"
+                className="object-cover"
+              />
+            </div>
+          </div>
+        </section>
 
-              {/* Spacer for bento feel */}
-              <div className="mt-auto" />
+        <section id="procurement-services" aria-labelledby="procurement-services-heading" className={cn(section, "scroll-mt-24")}>
+          <div className={container}>
+            <h2 id="procurement-services-heading" className={cn("mb-6 text-3xl font-bold tracking-tight text-foreground lg:text-4xl", typeface)}>
+              Explore Our <span className="text-gradient-cyan">Services</span>
+            </h2>
+            <ul className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+              <ServiceCard service={tender} featured />
+              {otherServices.map(service => <ServiceCard key={service.path} service={service} />)}
+            </ul>
+          </div>
+        </section>
 
-              {/* Title & Desc */}
-              <div className="mb-8">
-                <h3
-                  className="text-2xl md:text-3xl font-bold text-foreground leading-tight mb-4 group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors"
-                  style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-                >
-                  {service.title}
-                </h3>
-                <p className="text-muted-foreground text-sm leading-relaxed max-w-md">
-                  {service.desc}
-                </p>
-              </div>
+        <section aria-labelledby="procurement-workflow-heading" className={cn(section, "bg-[radial-gradient(ellipse_at_center,hsl(var(--primary)/0.06),transparent_68%)]")}>
+          <div className={container}>
+            <h2 id="procurement-workflow-heading" className={cn("text-3xl font-bold tracking-tight text-foreground lg:text-5xl", typeface)}>
+              How We <span className="text-gradient-cyan">Work</span>
+            </h2>
+            <p className="mt-3 text-muted-foreground">A seamless approach to turning complex challenges into streamlined solutions.</p>
+            <ol className="mt-6 grid gap-3 md:grid-cols-3 md:gap-5">
+              {processSteps.map(step => (
+                <li key={step.title} className={cn(panel, "flex items-start gap-3 p-4 md:flex-col md:gap-4 md:p-5")}>
+                  <span className="grid size-11 shrink-0 place-items-center rounded-[9px_4px_9px_4px] border border-primary/20 bg-primary/10 text-primary">
+                    <step.icon aria-hidden="true" size={20} />
+                  </span>
+                  <div>
+                    <h3 className={cn("text-lg font-bold leading-tight text-foreground", typeface)}>{step.title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.desc}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
 
-              {/* Footer row */}
-              <div className="flex items-center justify-between pt-6 border-t border-border/40">
-                <span className="text-xs font-bold text-foreground/80"><AnimatedCounter value={service.stats} /></span>
-                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground transition-all duration-300">
-                  <ArrowRight className="w-4 h-4" />
-                </div>
-              </div>
+        <section aria-labelledby="procurement-cta-heading" className={section}>
+          <div className={cn(container, panel, "grid items-center gap-5 bg-[radial-gradient(ellipse_at_top_right,hsl(var(--primary)/0.10),transparent_65%)] p-5 sm:p-8 lg:grid-cols-[1fr_auto] lg:gap-10")}>
+            <div>
+              <h2 id="procurement-cta-heading" className={cn("text-balance text-3xl font-bold leading-tight tracking-tight lg:text-4xl", typeface)}>
+                Ready to <span className="text-gradient-cyan">Elevate Your Business?</span>
+              </h2>
+              <p className="mt-3 max-w-xl text-base leading-relaxed text-muted-foreground">
+                Get in touch with our experts today and discover how our global solutions can drive your success.
+              </p>
+            </div>
+            <div className="flex flex-col gap-2 lg:items-end">
+              <Link href="/contact" data-home-button="" className={cn(button, focus, "w-full sm:w-fit")}>
+              Get a Custom Quote <ArrowRight data-home-button-arrow="" aria-hidden="true" size={17} />
             </Link>
-          </motion.div>
-        ))}
-      </div>
-    </section>
-
-    {/* Workflow Section */}
-    <section className="relative z-10 py-12 md:py-16 px-6 border-y border-border/20 bg-background/50 backdrop-blur-3xl">
-      <div className="max-w-6xl mx-auto">
-        <div className="text-center mb-12 md:mb-16">
-          <h2
-            className="text-3xl md:text-5xl font-bold text-foreground tracking-tight mb-6"
-            style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-          >
-            How We <span className="text-gradient-cyan">Work</span>
-          </h2>
-          <p className="text-muted-foreground max-w-xl mx-auto">A seamless approach to turning complex challenges into streamlined solutions.</p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-          {processSteps.map((step, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: index * 0.2 }}
-              className="relative text-center"
-            >
-              <div className="w-20 h-20 mx-auto rounded-3xl bg-card border border-border/50 flex items-center justify-center mb-8 shadow-xl relative z-10">
-                <step.icon className="w-8 h-8 text-primary" />
-              </div>
-              <h3 className="text-xl font-bold text-foreground mb-4" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>{step.title}</h3>
-              <p className="text-muted-foreground text-sm leading-relaxed max-w-xs mx-auto">{step.desc}</p>
-              
-              {/* Connection Line */}
-              {index !== processSteps.length - 1 && (
-                <div className="hidden md:block absolute top-10 left-[60%] w-[80%] h-[2px] bg-gradient-to-r from-primary/20 to-transparent" />
-              )}
-            </motion.div>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    {/* Interactive Massive CTA */}
-    <section className="relative z-10 py-12 md:py-16 px-6">
-      <div className="max-w-5xl mx-auto text-center bg-card/30 backdrop-blur-2xl border border-border/50 rounded-[3rem] p-12 md:p-20 relative overflow-hidden shadow-2xl">
-        <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent pointer-events-none" />
-        
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          className="relative z-10"
-        >
-          <h2
-            className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6"
-            style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-          >
-            Ready to <span className="text-gradient-cyan">Elevate Your Business?</span>
-          </h2>
-          <p className="text-base text-muted-foreground mb-10 max-w-2xl mx-auto">
-            Get in touch with our experts today and discover how our global solutions can drive your success.
-          </p>
-          <Link
-            href="/contact"
-            className="group relative inline-flex items-center gap-3 px-10 py-5 bg-primary text-primary-foreground rounded-2xl text-base font-bold hover:bg-primary/90 transition-all duration-300 hover:shadow-[0_0_40px_hsl(var(--primary)/0.4)] overflow-hidden"
-          >
-            <motion.span
-              className="absolute inset-0 bg-gradient-to-r from-transparent via-[hsl(0_0%_100%/0.25)] to-transparent"
-              animate={{ x: ["-100%", "200%"] }}
-              transition={{ duration: 2.5, repeat: Infinity, repeatDelay: 1.5 }}
-            />
-            <span className="relative">Get a Custom Quote</span>
-            <ArrowRight className="w-5 h-5 group-hover:translate-x-1.5 transition-transform relative" />
-          </Link>
-        </motion.div>
-      </div>
-    </section>
-
-    <Footer />
-  </div>
-);
-
-export default ServicesIndex;
+              <Link href="/services/locations" className={cn("inline-flex min-h-11 items-center justify-center rounded-md px-3 text-sm font-semibold text-primary hover:underline", focus)}>
+                View Office Locations
+              </Link>
+            </div>
+          </div>
+        </section>
+      </main>
+      <HomepageFooter topHref="#services-top" />
+    </div>
+  );
+}

@@ -1,174 +1,116 @@
-"use client";
-
-import { motion } from "framer-motion";
+import Image from "next/image";
 import Link from "next/link";
-import {
-  Landmark, Monitor, Plane, Lightbulb, ArrowRight, Zap, Users, ShieldCheck
-} from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const services = [
   {
     title: "IT Solutions",
-    desc: "Fast, secure, and modern digital platforms. We build advanced web applications and provide cloud infrastructures that drive real business results.",
-    icon: Monitor,
+    desc: "Build secure websites, applications, and cloud infrastructure for your business.",
     path: "/services/it-solution",
-    color: "from-emerald-500/20 to-teal-500/20",
-    iconColor: "text-emerald-400",
-    borderColor: "group-hover:border-emerald-500/50",
+    image: "/images/home-services/it.webp",
   },
   {
     title: "Digital & E-Commerce",
-    desc: "Turn your ideas into a global brand. We offer strategic digital marketing, branding, and highly scalable e-commerce solutions to maximize your revenue.",
-    icon: Lightbulb,
+    desc: "Grow your brand with digital marketing, design, and scalable online stores.",
     path: "/services/digital-service",
-    color: "from-rose-500/20 to-red-500/20",
-    iconColor: "text-rose-400",
-    borderColor: "group-hover:border-rose-500/50",
+    image: "/images/home-services/digital.webp",
   },
   {
     title: "Solar Panel Service",
-    desc: "Installation, repair, and supply of high-efficiency solar panel systems for sustainable and cost-effective energy solutions.",
-    icon: Zap,
+    desc: "Solar panel supply, installation, and repairs for homes and businesses.",
     path: "/services/solar-panel",
-    color: "from-yellow-500/20 to-amber-500/20",
-    iconColor: "text-yellow-400",
-    borderColor: "group-hover:border-yellow-500/50",
+    image: "/images/home-services/solar.webp",
   },
   {
     title: "Government Tenders",
-    desc: "We simplify the complex e-GP bidding process. From preparing flawless documents to final submission, we help you win high-value government contracts.",
-    icon: Landmark,
+    desc: "Get support with e-GP bidding, from document preparation to final submission.",
     path: "/services/govt-tender",
-    color: "from-blue-500/20 to-cyan-500/20",
-    iconColor: "text-cyan-400",
-    borderColor: "group-hover:border-cyan-500/50",
+    image: "/images/home-services/tenders.webp",
   },
   {
     title: "Travel Consultation",
-    desc: "Your smooth gateway to Europe. We provide expert visa processing and hassle-free travel support specifically for Portugal, Spain, and Denmark.",
-    icon: Plane,
+    desc: "Visa and travel planning support for Portugal, Spain, and Denmark.",
     path: "/services/travel-consultation",
-    color: "from-orange-500/20 to-amber-500/20",
-    iconColor: "text-orange-400",
-    borderColor: "group-hover:border-orange-500/50",
+    image: "/images/home-services/travel.webp",
   },
   {
     title: "Global Manpower Solutions",
-    desc: "Specialized recruitment for Denmark, Spain, and Portugal. We ensure transparent processing, flawless visa documentation, and a 98% success rate.",
-    icon: Users,
+    desc: "Recruitment and visa documentation support for employers and candidates.",
     path: "/services/manpower",
-    color: "from-indigo-500/20 to-purple-500/20",
-    iconColor: "text-indigo-400",
-    borderColor: "group-hover:border-indigo-500/50",
-  },
-  {
-    title: "Cyber Security & Auditing",
-    desc: "Protect your digital assets. We offer comprehensive penetration testing, website auditing, and infrastructure vulnerability assessments.",
-    icon: ShieldCheck,
-    path: "/services/cyber-security",
-    color: "from-blue-500/20 to-emerald-500/20",
-    iconColor: "text-blue-400",
-    borderColor: "group-hover:border-blue-500/50",
+    image: "/images/home-services/manpower.webp",
   },
 ];
 
-const ServiceCard = ({ service, index }: { service: typeof services[0]; index: number }) => {
-  const Icon = service.icon;
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-50px" }}
-      transition={{ duration: 0.5, delay: index * 0.1 }}
-      className="h-full"
-    >
-      <Link
-        href={service.path}
-        className={`group relative flex flex-col h-full p-8 rounded-3xl border border-border/40 bg-card/40 backdrop-blur-md overflow-hidden transition-all duration-500 ${service.borderColor} hover:bg-card/60 hover:-translate-y-1 hover:shadow-2xl`}
-      >
-        {/* Background Gradient Glow on Hover */}
-        <div className={`absolute inset-0 bg-gradient-to-br ${service.color} opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none`} />
-
-        <div className="relative z-10 flex flex-col h-full">
-          {/* Icon Header */}
-          <div className="mb-6 flex items-center justify-between">
-            <div className="w-14 h-14 rounded-2xl bg-background/50 border border-border/50 flex items-center justify-center group-hover:scale-110 transition-transform duration-500 shadow-sm">
-              <Icon className={`w-7 h-7 ${service.iconColor}`} />
-            </div>
-          </div>
-
-          {/* Text Content */}
-          <h3 className="text-2xl font-bold text-foreground mb-3" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-            {service.title}
-          </h3>
-          <p className="text-muted-foreground leading-relaxed flex-1">
-            {service.desc}
-          </p>
-
-          {/* Footer CTA */}
-          <div className="mt-8 pt-6 border-t border-border/40 flex items-center justify-between group-hover:border-border/80 transition-colors">
-            <span className="font-semibold text-foreground/80 group-hover:text-foreground transition-colors">
-              Explore Service
-            </span>
-            <div className="w-8 h-8 rounded-full bg-background/50 flex items-center justify-center group-hover:bg-foreground group-hover:text-background transition-all duration-300">
-              <ArrowRight className="w-4 h-4 -rotate-45 group-hover:rotate-0 transition-transform duration-300" />
-            </div>
-          </div>
-        </div>
-      </Link>
-    </motion.div>
-  );
+const cyberSecurity = {
+  title: "Cyber Security & Auditing",
+  desc: "Identify security gaps with penetration testing, website audits, and infrastructure assessments.",
+  path: "/services/cyber-security",
+  image: "/images/home-services/cyber.webp",
 };
 
-const ServicesSection = () => (
-  <section id="services" className="relative z-10 py-12 md:py-16 px-6">
-    <div className="max-w-6xl mx-auto">
-      
-      {/* Header */}
-      <div className="text-center max-w-3xl mx-auto mb-16">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/20 bg-primary/10 mb-6"
-        >
-          <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-          <span className="text-xs text-primary font-bold tracking-widest uppercase">What We Do</span>
-        </motion.div>
-        
-        <motion.h2
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.1 }}
-          className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-foreground mb-6"
-          style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-        >
-          Built for contracts, <br className="hidden md:block" />
-          <span className="text-gradient-cyan">commerce & growth</span>
-        </motion.h2>
+const focusStyle = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700 dark:focus-visible:outline-teal-200";
 
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.2 }}
-          className="text-base text-muted-foreground leading-relaxed"
-        >
-          Everything you need to scale your business, under one roof. From winning government tenders to complete digital transformation, we are your strategic partner.
-        </motion.p>
+function ServiceCard({ service, wide = false }: { service: (typeof services)[number]; wide?: boolean }) {
+  return (
+    <li className={cn(wide && "sm:col-span-2 lg:col-span-3")}>
+      <Link
+        href={service.path}
+        data-home-card=""
+        className={cn(
+          "group grid h-full overflow-hidden rounded-[20px_6px_20px_6px] border border-slate-200 bg-white dark:border-[#25445a] dark:bg-[#102237]",
+          focusStyle,
+          wide ? "grid-rows-[auto_1fr] sm:grid-cols-[1fr_1fr] sm:grid-rows-1" : "grid-rows-[auto_1fr]",
+        )}
+      >
+        <div className={cn("relative isolate overflow-hidden bg-[#0c1c2e]", wide ? "aspect-[5/3] sm:aspect-auto sm:min-h-60 lg:min-h-72" : "aspect-[5/3]")}>
+          <Image
+            src={service.image}
+            alt=""
+            fill
+            unoptimized
+            className="object-cover"
+          />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071523]/35 via-transparent to-transparent" />
+        </div>
+
+        <div className={cn("relative flex flex-col items-start justify-between gap-4 p-5", wide && "sm:justify-center sm:p-7 lg:p-10")}>
+          <div>
+            <h3 className={cn("font-bold leading-tight tracking-tight text-foreground [font-family:'Space_Grotesk',sans-serif]", wide ? "text-xl sm:text-2xl lg:text-3xl" : "text-xl")}>
+              {service.title}
+            </h3>
+            <p className="mt-2 max-w-[36ch] text-sm leading-relaxed text-slate-700 dark:text-slate-300">{service.desc}</p>
+          </div>
+          <span aria-hidden="true" className="inline-flex items-center gap-2 text-xs font-semibold text-teal-800 dark:text-teal-100">
+            Explore service
+            <span data-home-card-icon="" className="grid size-7 place-items-center rounded-[8px_3px_8px_3px] border border-teal-200/30 bg-teal-200/10">
+              <ArrowUpRight size={14} />
+            </span>
+          </span>
+        </div>
+      </Link>
+    </li>
+  );
+}
+
+export default function ServicesSection() {
+  return (
+    <section id="services" aria-labelledby="home-services-heading" className="relative z-10 scroll-mt-24 px-5 py-16 text-foreground sm:px-8 lg:py-24">
+      <div className="mx-auto max-w-[68rem]">
+        <div className="mb-8 flex flex-col items-start gap-5 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
+          <h2 id="home-services-heading" className="max-w-xl text-balance text-[clamp(2rem,5vw,3.75rem)] font-bold leading-[1.06] tracking-[-0.035em] [font-family:'Space_Grotesk',sans-serif]">
+            Built for contracts, <span className="text-gradient-cyan">commerce &amp; growth</span>
+          </h2>
+          <Link href="/services" data-home-button="" className={cn("inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[12px_5px_12px_5px] border border-teal-700/45 dark:border-teal-200/35 px-4 text-sm font-semibold text-foreground transition-colors hover:border-teal-700 hover:bg-teal-700/5 dark:hover:border-teal-200 dark:hover:bg-teal-200/10 motion-reduce:transition-none", focusStyle)}>
+            View all services <ArrowUpRight data-home-button-arrow="" aria-hidden="true" size={16} />
+          </Link>
+        </div>
+
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+          {services.map((service) => <ServiceCard key={service.path} service={service} />)}
+          <ServiceCard service={cyberSecurity} wide />
+        </ul>
       </div>
-
-      {/* Services Grid (Classic 3 Column) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-        {services.map((service, i) => (
-          <ServiceCard key={service.path} service={service} index={i} />
-        ))}
-      </div>
-      
-    </div>
-  </section>
-);
-
-export default ServicesSection;
+    </section>
+  );
+}

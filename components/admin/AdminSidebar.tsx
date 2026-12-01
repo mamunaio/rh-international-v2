@@ -3,6 +3,7 @@
 import {
   LayoutDashboard, Package, ShoppingCart, Ticket, Users, LogOut, Home, Store,
 } from "lucide-react";
+import { shopUrl } from "@/data/footer";
 import { NavLink } from "@/components/NavLink";
 import { useRouter, usePathname } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
@@ -29,7 +30,7 @@ const items = [
 
 const quickLinks = [
   { title: "Homepage", url: "/", icon: Home },
-  { title: "Shop", url: "/shop", icon: Store },
+  { title: "Shop", url: shopUrl, icon: Store },
 ];
 
 export function AdminSidebar() {

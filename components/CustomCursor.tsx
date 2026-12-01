@@ -2,17 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useTheme } from "next-themes";
+import styles from "./CustomCursor.module.css";
 
 export default function CustomCursor() {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [isHovering, setIsHovering] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const [waves, setWaves] = useState<{ id: number; x: number; y: number }[]>([]);
-  const { resolvedTheme } = useTheme();
-
-  // Determine if we are in dark mode
-  const isDark = resolvedTheme === "dark";
 
   useEffect(() => {
     const updateMousePosition = (e: MouseEvent) => {
@@ -59,22 +55,10 @@ export default function CustomCursor() {
 
   if (!isVisible) return null;
 
-  // Colors based on theme
-  const coreColor = isDark ? "bg-cyan-400" : "bg-blue-600";
-  const coreShadow = isDark ? "shadow-[0_0_10px_rgba(34,211,238,1)]" : "shadow-[0_0_10px_rgba(37,99,235,0.6)]";
-  
-  const solidRingBorder = isDark ? "border-cyan-400/80" : "border-blue-600/80";
-  const dashedRingBorder = isDark ? "border-cyan-400/60" : "border-blue-600/60";
-  const glowRingBorder = isDark ? "border-cyan-400/20" : "border-blue-600/20";
-  const glowRingShadow = isDark ? "shadow-[inset_0_0_15px_rgba(34,211,238,0.2)]" : "shadow-[inset_0_0_15px_rgba(37,99,235,0.1)]";
-
-  const waveBorder = isDark ? "border-cyan-400" : "border-blue-600";
-  const waveShadow = isDark ? "0 0 20px rgba(34,211,238,0.6)" : "0 0 20px rgba(37,99,235,0.4)";
-
   return (
     <>
       {/* Click Waves */}
-      <div className="fixed inset-0 pointer-events-none z-[9998] hidden md:block">
+      <div aria-hidden="true" className={styles.layer + " fixed inset-0 pointer-events-none z-[9998] hidden md:block"}>
         <AnimatePresence>
           {waves.map((wave) => (
             <motion.div
@@ -83,13 +67,12 @@ export default function CustomCursor() {
               animate={{ width: 160, height: 160, opacity: 0, borderWidth: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.6, ease: "easeOut" }}
-              className={`absolute rounded-full border-solid ${waveBorder}`}
+              className={styles.wave + " absolute rounded-full border-solid"}
               style={{
                 left: wave.x,
                 top: wave.y,
                 x: "-50%",
                 y: "-50%",
-                boxShadow: waveShadow,
               }}
             />
           ))}
@@ -97,7 +80,7 @@ export default function CustomCursor() {
       </div>
 
       {/* Main Cursor */}
-      <div className="fixed inset-0 pointer-events-none z-[9999] hidden md:block">
+      <div aria-hidden="true" className={styles.layer + " fixed inset-0 pointer-events-none z-[9999] hidden md:block"}>
         <motion.div
           className="absolute left-0 top-0"
           style={{
@@ -113,20 +96,18 @@ export default function CustomCursor() {
             className="relative flex items-center justify-center"
           >
             {/* Inner Core Dot */}
-            <motion.div className={`absolute w-1.5 h-1.5 rounded-full ${coreColor} ${coreShadow}`} />
+            <motion.div className={styles.core + " absolute w-1.5 h-1.5 rounded-full"} />
 
             {/* First Solid Ring */}
-            <motion.div className={`absolute w-5 h-5 border-[1.5px] rounded-full ${solidRingBorder}`} />
+            <motion.div className={styles.solidRing + " absolute w-5 h-5 border-[1.5px] rounded-full"} />
 
             {/* Second Dashed Rotating Ring */}
             <motion.div
-              className={`absolute w-9 h-9 rounded-full border ${dashedRingBorder}`}
+              className={styles.dashedRing + " absolute w-9 h-9 rounded-full border"}
               style={{ borderStyle: "dashed", borderWidth: "1.5px" }}
               animate={{ rotate: 360 }}
               transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
             />
-
-            
           </motion.div>
         </motion.div>
       </div>

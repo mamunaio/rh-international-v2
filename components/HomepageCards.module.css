@@ -1,0 +1,137 @@
+@media (hover: hover) and (pointer: fine) {
+  .cards [data-home-card]:hover {
+    border-color: hsl(var(--primary) / 0.7);
+    box-shadow: 0 14px 30px -18px hsl(var(--primary) / 0.55), inset 0 1px 0 hsl(var(--primary) / 0.16);
+  }
+
+  .cards [data-home-card]:hover [data-home-card-icon] {
+    border-color: hsl(var(--primary) / 0.55);
+    background-color: hsl(var(--primary) / 0.2);
+    box-shadow: 0 0 16px hsl(var(--primary) / 0.2);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .cards [data-home-card] {
+    transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+  }
+
+  .cards [data-home-card]:not([data-home-card="steady"]):hover {
+    transform: translateY(-4px);
+  }
+
+  .cards [data-home-card-icon] {
+    transition: background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+  }
+}
+
+
+.cards [data-home-button] {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.cards [data-home-button]::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(105deg, transparent 10%, #ffffff35 50%, transparent 90%) no-repeat;
+  background-size: 75% 100%;
+  background-position: -300% center;
+  content: "";
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cards [data-home-button]:hover {
+    box-shadow: 0 8px 20px -12px hsl(var(--primary) / 0.75),
+      inset 0 0 0 1px hsl(var(--primary) / 0.33);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .cards [data-home-button] {
+    transition: transform 180ms ease, box-shadow 200ms ease, background-color 200ms ease, border-color 200ms ease;
+  }
+
+  .cards [data-home-button]:hover {
+    transform: translateY(-2px);
+  }
+
+  .cards [data-home-button]:active {
+    transform: translateY(0);
+  }
+
+  .cards [data-home-button]:hover::before {
+    opacity: 1;
+    background-position: 400% center;
+    transition: background-position 530ms ease-out;
+  }
+
+  .cards [data-home-button-arrow] {
+    transition: transform 180ms ease;
+  }
+
+  .cards [data-home-button]:hover [data-home-button-arrow] {
+    transform: translate(2px, -1px);
+  }
+}
+
+/* Light surfaces need a defined edge and a soft shadow. */
+@media (hover: hover) and (pointer: fine) {
+  :global(html:not(.dark)) .cards [data-home-card]:hover {
+    border-color: #8da9be;
+    box-shadow: 0 12px 24px -16px #243d55a6;
+  }
+
+  :global(html:not(.dark)) .cards [data-home-card]:hover [data-home-card-icon] {
+    border-color: #9dbccc;
+    background-color: #e7f2f6;
+    box-shadow: none;
+  }
+
+  :global(html:not(.dark)) .cards [data-home-card="photo"]:hover [data-home-card-icon] {
+    color: #fff;
+    border-color: #ffffff70;
+    background-color: #142a3ee8;
+  }
+
+  :global(html:not(.dark)) .cards [data-home-button]:not(:disabled):hover {
+    box-shadow: 0 7px 14px -9px #243d5570, inset 0 0 0 1px #1e5a7752;
+  }
+
+  :global(html:not(.dark)) .cards [data-home-button]:hover::before {
+    opacity: 0;
+  }
+
+  :global(html:not(.dark)) .cards [data-home-control]:not(:disabled):hover {
+    background-color: #e8f2f6;
+    color: #18384d;
+  }
+
+  :global(html:not(.dark)) .cards [data-home-control][aria-pressed="true"]:hover {
+    background-color: #d8eaf1;
+    color: #15374e;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :global(html:not(.dark)) .cards [data-home-card="photo"]:hover,
+  :global(html:not(.dark)) .cards [data-home-card="accordion"]:hover {
+    transform: none;
+  }
+
+  :global(html:not(.dark)) .cards [data-home-card="photo"] > img {
+    transition: transform 300ms ease;
+  }
+
+  :global(html:not(.dark)) .cards [data-home-card="photo"]:hover > img {
+    transform: scale(1.035);
+  }
+
+  :global(html:not(.dark)) .cards [data-home-control] {
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+}

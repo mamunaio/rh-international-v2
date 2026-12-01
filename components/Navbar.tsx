@@ -1,14 +1,20 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { useRouter, usePathname } from "next/navigation";
-import { Menu, X, ChevronDown, ArrowRight, Landmark, Monitor, Plane, Building2, Lightbulb, ShoppingBag, Globe, Users, Mail, LogIn, LogOut, User, LayoutDashboard, Package, ShoppingCart, Ticket, ShieldCheck, Zap, Database, Server } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
-import QuoteModal from "./QuoteModal";
+import { usePathname } from "next/navigation";
+import * as NavigationMenu from "@radix-ui/react-navigation-menu";
+import {
+  ArrowRight, ArrowUpRight, ChevronDown, Landmark, LayoutDashboard, Lightbulb,
+  Menu, Monitor, Package, Plane, ShieldCheck, ShoppingCart, Ticket, Users,
+} from "lucide-react";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/use-auth";
-
+import ThemeToggle from "@/components/ThemeToggle";
+import { cn } from "@/lib/utils";
 import logo from "@/assets/logo.png";
+import styles from "./Navbar.module.css";
 
 const adminLinks = [
   { label: "Overview", path: "/admin", icon: LayoutDashboard },
@@ -48,448 +54,230 @@ const techCategories = [
 
 const navLinks = [
   { label: "Home", path: "/" },
-  { label: "Procurement", path: "/services", megaCategories: servicesCategories, width: "w-[500px]" },
-  { label: "Technology", path: "#", megaCategories: techCategories, width: "w-[350px]" },
+  { label: "Procurement", path: "/services", megaCategories: servicesCategories },
+  { label: "Technology", megaCategories: techCategories },
   { label: "Global Presence", path: "/global-presence" },
   { label: "Portfolio", path: "/portfolio" },
   { label: "Team", path: "/team" },
   { label: "Contact", path: "/contact" },
 ];
 
-const Navbar = () => {
-  const [open, setOpen] = useState(false);
-  const [quoteOpen, setQuoteOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const [activeMega, setActiveMega] = useState<string | null>(null);
-  const [mobileMenusOpen, setMobileMenusOpen] = useState<{ [key: string]: boolean }>({});
-  const [adminOpen, setAdminOpen] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false);
-  const location = usePathname() || "";
-  const navigate = useRouter();
-  const { user, signOut } = useAuth();
+const focusStyle = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 dark:focus-visible:outline-teal-300";
+const activeStyle = cn(styles.active, "bg-teal-50 text-teal-800 dark:bg-teal-400/10 dark:text-teal-200");
+const navItemStyle = "flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-[13px] font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white xl:px-3";
+const panelStyle = "absolute top-full z-10 pt-3 data-[state=open]:animate-in data-[state=open]:fade-in data-[state=open]:slide-in-from-top-1 motion-reduce:animate-none";
+const panelSurface = cn(styles.panel, "rounded-[18px] p-4 text-slate-950 dark:text-white");
+const quoteStyle = cn(styles.quote, "group flex min-h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap px-3 text-xs font-bold sm:pl-4 sm:pr-1.5 sm:text-sm");
+
+const matchesPath = (pathname: string, path: string) =>
+  pathname === path || (path !== "/" && pathname.startsWith(path + "/"));
+
+const isGroupActive = (pathname: string, link: (typeof navLinks)[number]) =>
+  pathname === link.path ||
+  link.megaCategories?.some((category) => category.items.some((item) => matchesPath(pathname, item.path)));
+
+function NavbarMenus({ pathname }: { pathname: string }) {
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin" || user?.role === "editor";
+  const [desktopMenu, setDesktopMenu] = useState("");
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileGroup, setMobileGroup] = useState("");
 
   useEffect(() => {
-    if (!user) {
-      setIsAdmin(false);
-      return;
-    }
-    setIsAdmin(user.role === "admin" || user.role === "editor");
-  }, [user]);
-
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  useEffect(() => {
-    setOpen(false);
-    setActiveMega(null);
-    setMobileMenusOpen({});
-    setAdminOpen(false);
-  }, [location]);
-
-  useEffect(() => {
-    if (open) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const resetMenus = () => {
+      setMobileOpen(false);
+      setDesktopMenu("");
     };
-  }, [open]);
-
-  const isActive = (path: string) => location === path;
-  
-  const isDropdownActive = (link: any) => {
-    if (location === link.path) return true;
-    if (link.megaCategories) {
-      return link.megaCategories.some((cat: any) => 
-        cat.items.some((item: any) => location === item.path || location.startsWith(item.path + "/"))
-      );
-    }
-    return false;
-  };
-  
-  const toggleMobileMenu = (label: string) => {
-    setMobileMenusOpen(prev => (prev[label] ? {} : { [label]: true }));
-  };
+    desktop.addEventListener("change", resetMenus);
+    return () => desktop.removeEventListener("change", resetMenus);
+  }, []);
 
   return (
     <>
-      <motion.nav
-        initial={{ y: -100 }}
-        animate={{ y: 0 }}
-        transition={{ duration: 0.6, ease: "easeOut" }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled
-            ? "border-b border-border/40 shadow-sm"
-            : "border-b border-transparent"
-          }`}
+      <NavigationMenu.Root
+        aria-label="Main navigation"
+        className="hidden min-w-0 lg:block"
+        value={desktopMenu}
+        onValueChange={setDesktopMenu}
       >
-        <div
-          className={`absolute inset-0 transition-all duration-500 ${scrolled ? "bg-background/80 backdrop-blur-2xl" : "bg-background/40 backdrop-blur-xl"
-            }`}
-        />
-        <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
-
-        <div className="relative max-w-6xl mx-auto px-6 h-[72px] flex items-center justify-between">
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-3 group">
-            <img src={logo.src} alt="RH International" className="h-[60px] w-auto" />
-            <span className="text-lg font-bold text-foreground tracking-tight hidden sm:inline" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-              RH International
-            </span>
-          </Link>
-
-          {/* Desktop Nav */}
-          <div className="hidden lg:flex items-center gap-1">
-            {navLinks.map((link) =>
-              link.megaCategories ? (
-                <div
-                  key={link.label}
-                  className="relative"
-                  onMouseEnter={() => setActiveMega(link.label)}
-                  onMouseLeave={() => setActiveMega(null)}
-                >
-                  <button
-                    className={`flex items-center gap-1 px-3.5 py-2 text-sm font-medium rounded-lg transition-all duration-300 ${isDropdownActive(link)
-                        ? "text-primary bg-primary/5"
-                        : "text-muted-foreground hover:text-foreground hover:bg-secondary/40"
-                      }`}
+        <NavigationMenu.List className="flex items-center gap-1">
+          {navLinks.map((link) => (
+            <NavigationMenu.Item key={link.label} className="relative">
+              {link.megaCategories ? (
+                <>
+                  <NavigationMenu.Trigger
+                    className={cn(navItemStyle, focusStyle, "group data-[state=open]:bg-teal-50 dark:data-[state=open]:bg-teal-400/10", isGroupActive(pathname, link) && activeStyle)}
                   >
                     {link.label}
-                    <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ${activeMega === link.label ? "rotate-180" : ""}`} />
-                  </button>
-
-                  {/* Mega Menu */}
-                  <AnimatePresence>
-                    {activeMega === link.label && (
-                      <motion.div
-                        initial={{ opacity: 0, y: 10, scale: 0.97 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 10, scale: 0.97 }}
-                        transition={{ duration: 0.25, ease: "easeOut" }}
-                        className="absolute top-full -left-10 pt-3"
-                      >
-                        <div className={`${link.width} rounded-2xl border border-border/50 bg-card shadow-xl overflow-hidden`}>
-                          {/* Top accent */}
-                          <div className="h-[2px] bg-gradient-to-r from-rh-blue/60 via-rh-green/40 to-rh-orange/40" />
-
-                          <div className="p-6 flex gap-6">
-                            {/* Service categories */}
-                            {link.megaCategories.map((category) => (
-                              <div key={category.title} className="flex-1">
-                                <h4 className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.15em] mb-3 px-2">
-                                  {category.title}
-                                </h4>
-                                <div className="space-y-1">
-                                  {category.items.map((item) => {
-                                    const Icon = item.icon;
-                                    return (
-                                      <Link
-                                        key={item.path}
-                                        href={item.path}
-                                        className={`group/item flex items-start gap-3 p-3 rounded-xl transition-all duration-200 ${isActive(item.path)
-                                            ? "bg-primary/10 border border-primary/20"
-                                            : "hover:bg-secondary/50 border border-transparent"
-                                          }`}
-                                      >
-                                        <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-all duration-300 ${isActive(item.path)
-                                            ? "bg-primary/20 text-primary"
-                                            : "bg-secondary/60 text-muted-foreground group-hover/item:bg-primary/15 group-hover/item:text-primary"
-                                          }`}>
-                                          <Icon className="w-4 h-4" />
-                                        </div>
-                                        <div className="min-w-0">
-                                          <span className={`text-sm font-semibold block transition-colors ${isActive(item.path) ? "text-primary" : "text-foreground"
-                                            }`}>
-                                            {item.label}
-                                          </span>
-                                          <span className="text-xs text-muted-foreground leading-tight">{item.desc}</span>
-                                        </div>
-                                      </Link>
-                                    );
-                                  })}
-                                </div>
-                              </div>
+                    <ChevronDown aria-hidden="true" size={13} className="transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none" />
+                  </NavigationMenu.Trigger>
+                  <NavigationMenu.Content className={cn(panelStyle, "-left-10")}>
+                    <div className={cn(panelSurface, link.megaCategories.length > 1 ? "w-[490px]" : "w-[310px]")}>
+                      <div className="flex gap-3 divide-x divide-slate-200 dark:divide-white/10">
+                        {link.megaCategories.map((category) => (
+                          <div key={category.title} className="min-w-0 flex-1 [&+div]:pl-3">
+                            <p className="px-2.5 pb-2 pt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-teal-800 dark:text-teal-200">{category.title}</p>
+                            {category.items.map((item) => (
+                              <NavigationMenu.Link key={item.path} active={pathname === item.path} asChild>
+                                <Link href={item.path} className={cn("group/item flex items-start gap-3 rounded-xl p-2.5 hover:bg-slate-50 dark:hover:bg-white/5", focusStyle, matchesPath(pathname, item.path) && activeStyle)}>
+                                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-teal-50 text-teal-700 dark:bg-teal-400/10 dark:text-teal-200">
+                                    <item.icon aria-hidden="true" size={17} />
+                                  </span>
+                                  <span className="min-w-0 pt-0.5">
+                                    <span className="block text-sm font-semibold">{item.label}</span>
+                                    <span className="block text-xs leading-relaxed text-slate-600 dark:text-slate-300">{item.desc}</span>
+                                  </span>
+                                </Link>
+                              </NavigationMenu.Link>
                             ))}
                           </div>
-
-                          {/* Footer */}
-                          {link.label === "Procurement" && (
-                            <div className="px-6 py-4 border-t border-border/20 bg-secondary/20 flex items-center justify-between">
-                              <Link
-                                href="/services"
-                                className="group/all flex items-center gap-2 text-sm font-semibold text-foreground hover:text-primary transition-colors"
-                              >
-                                View all services
-                                <ArrowRight className="w-3.5 h-3.5 group-hover/all:translate-x-1 transition-transform" />
-                              </Link>
-                              <Link
-                                href="/booking"
-                                onClick={() => setActiveMega(null)}
-                                className="px-4 py-2 text-xs font-semibold bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-all hover:shadow-[0_0_15px_hsl(var(--primary)/0.2)] inline-block text-center"
-                              >
-                                Get a Quote
-                              </Link>
-                            </div>
-                          )}
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              ) : (
-                <Link
-                  key={link.path}
-                  href={link.path}
-                  className={`relative px-3.5 py-2 text-sm font-medium rounded-lg transition-all duration-300 ${isActive(link.path)
-                      ? "text-primary bg-primary/5"
-                      : "text-muted-foreground hover:text-foreground hover:bg-secondary/40"
-                    }`}
-                >
-                  {isActive(link.path) && (
-                    <motion.div
-                      layoutId="nav-active"
-                      className="absolute bottom-0 left-3 right-3 h-[2px] bg-primary rounded-full"
-                      transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                    />
-                  )}
-                  {link.label}
-                </Link>
-              )
-            )}
-
-            {/* Admin Dropdown (desktop) */}
-            {isAdmin && (
-              <div
-                className="relative"
-                onMouseEnter={() => setAdminOpen(true)}
-                onMouseLeave={() => setAdminOpen(false)}
-              >
-                <button
-                  className={`flex items-center gap-1 px-3.5 py-2 text-sm font-medium rounded-lg transition-all duration-300 ${location.startsWith("/admin")
-                      ? "text-primary bg-primary/5"
-                      : "text-muted-foreground hover:text-foreground hover:bg-secondary/40"
-                    }`}
-                >
-                  <LayoutDashboard className="w-3.5 h-3.5 mr-1" />
-                  Admin
-                  <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ${adminOpen ? "rotate-180" : ""}`} />
-                </button>
-                <AnimatePresence>
-                  {adminOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 8, scale: 0.97 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 8, scale: 0.97 }}
-                      transition={{ duration: 0.2, ease: "easeOut" }}
-                      className="absolute top-full right-0 pt-2"
-                    >
-                      <div className="w-52 rounded-xl border border-border/50 bg-card shadow-xl overflow-hidden">
-                        <div className="h-[2px] bg-gradient-to-r from-primary/60 via-primary/30 to-transparent" />
-                        <div className="p-2">
-                          {adminLinks.map((item) => {
-                            const Icon = item.icon;
-                            const active = item.path === "/admin" ? location === "/admin" : location.startsWith(item.path);
-                            return (
-                              <Link
-                                key={item.path}
-                                href={item.path}
-                                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${active
-                                    ? "text-primary bg-primary/10"
-                                    : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
-                                  }`}
-                              >
-                                <Icon className="w-4 h-4" />
-                                {item.label}
-                              </Link>
-                            );
-                          })}
-                        </div>
+                        ))}
                       </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                      {link.path && (
+                        <div className="mt-2 flex items-center justify-between gap-3 border-t border-slate-200 px-2.5 pt-2 dark:border-white/10">
+                          <NavigationMenu.Link active={pathname === link.path} asChild>
+                            <Link href={link.path} className={cn("inline-flex min-h-10 items-center gap-2 rounded-lg text-sm font-semibold text-teal-700 dark:text-teal-200", focusStyle)}>
+                              View all services <ArrowRight aria-hidden="true" size={14} />
+                            </Link>
+                          </NavigationMenu.Link>
+                          <NavigationMenu.Link active={pathname === "/booking"} asChild>
+                            <Link href="/booking" data-home-button="" className={cn(quoteStyle, focusStyle)}>Get a Quote</Link>
+                          </NavigationMenu.Link>
+                        </div>
+                      )}
+                    </div>
+                  </NavigationMenu.Content>
+                </>
+              ) : (
+                <NavigationMenu.Link active={pathname === link.path} asChild>
+                  <Link href={link.path} className={cn(navItemStyle, focusStyle, matchesPath(pathname, link.path) && activeStyle)}>{link.label}</Link>
+                </NavigationMenu.Link>
+              )}
+            </NavigationMenu.Item>
+          ))}
+          {isAdmin && (
+            <NavigationMenu.Item className="relative">
+              <NavigationMenu.Trigger aria-label="Admin" className={cn(navItemStyle, focusStyle, matchesPath(pathname, "/admin") && activeStyle)}>
+                <LayoutDashboard aria-hidden="true" size={16} />
+                <ChevronDown aria-hidden="true" size={12} />
+              </NavigationMenu.Trigger>
+              <NavigationMenu.Content className={cn(panelStyle, "right-0")}>
+                <div className={cn(panelSurface, "w-52")}>
+                  {adminLinks.map((item) => (
+                    <NavigationMenu.Link key={item.path} active={pathname === item.path} asChild>
+                      <Link href={item.path} className={cn(navItemStyle, focusStyle, pathname === item.path && activeStyle)}>
+                        <item.icon aria-hidden="true" size={16} /> {item.label}
+                      </Link>
+                    </NavigationMenu.Link>
+                  ))}
+                </div>
+              </NavigationMenu.Content>
+            </NavigationMenu.Item>
+          )}
+        </NavigationMenu.List>
+      </NavigationMenu.Root>
+
+      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <Link href="/booking" data-home-button="" aria-current={pathname === "/booking" ? "page" : undefined} className={cn(quoteStyle, focusStyle)}>
+          Get a Quote
+          <span className={cn(styles.quoteIcon, "hidden size-7 place-items-center sm:grid")}><ArrowUpRight data-home-button-arrow="" aria-hidden="true" size={15} className={pathname === "/" ? undefined : "transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transform-none"} /></span>
+        </Link>
+        <Sheet open={mobileOpen} onOpenChange={(open) => {
+          setMobileOpen(open);
+          if (!open) setMobileGroup("");
+        }}>
+          <SheetTrigger asChild>
+            <button type="button" aria-label="Open navigation" data-home-control="" className={cn(styles.menuToggle, "grid size-11 place-items-center rounded-xl text-slate-900 dark:text-white lg:hidden", focusStyle)}>
+              <Menu aria-hidden="true" size={21} />
+            </button>
+          </SheetTrigger>
+          <SheetContent side="right" aria-describedby={undefined} className={cn(styles.drawer, "z-[60] flex h-dvh w-[min(90vw,380px)] max-w-none flex-col gap-0 p-0 text-slate-950 motion-reduce:animate-none dark:text-white sm:max-w-none")}>
+            <SheetTitle className="flex items-center gap-2.5 border-b border-teal-700/15 px-5 py-4 text-base font-bold dark:border-teal-200/15"><BrandMark /> RH International</SheetTitle>
+            <nav aria-label="Mobile navigation" className="flex-1 space-y-1 overflow-y-auto overscroll-contain p-3">
+              {navLinks.map((link, index) => {
+                const rowStyle = "flex min-h-11 w-full items-center justify-between rounded-lg border border-transparent px-3 text-sm font-semibold hover:border-teal-500/20 hover:bg-teal-500/10";
+                if (!link.megaCategories) {
+                  return (
+                    <Link key={link.label} href={link.path} onClick={() => setMobileOpen(false)} aria-current={pathname === link.path ? "page" : undefined} className={cn(rowStyle, focusStyle, matchesPath(pathname, link.path) && activeStyle)}>
+                      {link.label}
+                    </Link>
+                  );
+                }
+                const expanded = link.label === mobileGroup;
+                const id = "rh-mobile-navigation-" + index;
+                return (
+                  <div key={link.label}>
+                    <button type="button" aria-expanded={expanded} aria-controls={id} onClick={() => setMobileGroup(expanded ? "" : link.label)} className={cn(rowStyle, focusStyle, isGroupActive(pathname, link) && activeStyle)}>
+                      {link.label}
+                      <ChevronDown aria-hidden="true" size={16} className={cn("transition-transform motion-reduce:transition-none", expanded && "rotate-180")} />
+                    </button>
+                    <div id={id} hidden={!expanded} className="mb-2 ml-3 border-l border-teal-600/25 pl-2">
+                      {link.megaCategories.flatMap((category) => category.items).map((item) => (
+                        <Link key={item.path} href={item.path} onClick={() => setMobileOpen(false)} aria-current={pathname === item.path ? "page" : undefined} className={cn("flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm hover:bg-slate-100 dark:hover:bg-white/10", focusStyle, matchesPath(pathname, item.path) && activeStyle)}>
+                          <item.icon aria-hidden="true" size={15} /> {item.label}
+                        </Link>
+                      ))}
+                      {link.path && (
+                        <Link href={link.path} onClick={() => setMobileOpen(false)} aria-current={pathname === link.path ? "page" : undefined} className={cn("flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-teal-700 dark:text-teal-200", focusStyle)}>
+                          All Services <ArrowRight aria-hidden="true" size={14} />
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+              {isAdmin && (
+                <div className="mt-3 border-t border-slate-200 pt-3 dark:border-white/10">
+                  <p className="px-3 pb-1 text-xs font-semibold text-slate-600 dark:text-slate-300">Admin</p>
+                  {adminLinks.map((item) => (
+                    <Link key={item.path} href={item.path} onClick={() => setMobileOpen(false)} aria-current={pathname === item.path ? "page" : undefined} className={cn(navItemStyle, focusStyle, pathname === item.path && activeStyle)}>
+                      <item.icon aria-hidden="true" size={16} /> {item.label}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </nav>
+            {(pathname === "/" || pathname === "/services" || pathname === "/services/govt-tender" || pathname === "/services/it-solution") && (
+              <div className="flex items-center justify-between gap-2 border-t border-slate-200 px-4 py-2 dark:border-white/10 lg:hidden">
+                <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">Theme</span>
+                <ThemeToggle placement="menu" />
               </div>
             )}
-          </div>
-
-          {/* CTA + Auth + Mobile toggle */}
-          <div className="flex items-center gap-3">
-
-            <Link
-              href="/booking"
-              className="flex items-center gap-1.5 lg:gap-2 px-3.5 py-2 lg:px-5 lg:py-2.5 text-xs lg:text-sm font-semibold bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-all duration-300 hover:shadow-[0_0_25px_hsl(var(--primary)/0.3)] hover:scale-[1.02] active:scale-[0.98]"
-            >
-              Get a Quote
-              <ArrowRight className="w-3 h-3 lg:w-3.5 lg:h-3.5" />
-            </Link>
-
-            <button
-              onClick={() => setOpen(true)}
-              className="lg:hidden relative z-10 p-2 rounded-lg hover:bg-secondary/50 transition-colors"
-            >
-              <Menu size={22} className="text-foreground" />
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Sidebar overlay and container */}
-        <AnimatePresence>
-          {open && (
-            <>
-              {/* Backdrop Overlay */}
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.3 }}
-                onClick={() => setOpen(false)}
-                className="lg:hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-sm"
-              />
-
-              {/* Offcanvas Sidebar */}
-              <motion.div
-                initial={{ x: "-100%" }}
-                animate={{ x: 0 }}
-                exit={{ x: "-100%" }}
-                transition={{ type: "tween", duration: 0.3, ease: "easeInOut" }}
-                className="lg:hidden fixed inset-y-0 left-0 z-50 w-80 max-w-[85vw] h-full bg-background/95 backdrop-blur-xl border-r border-border/40 shadow-2xl flex flex-col"
-              >
-                {/* Sidebar Header */}
-                <div className="p-6 border-b border-border/20 flex items-center justify-between shrink-0">
-                  <Link href="/" onClick={() => setOpen(false)} className="flex items-center gap-3">
-                    <img src={logo.src} alt="RH International" className="h-[45px] w-auto" />
-                    <span className="text-base font-bold text-foreground tracking-tight" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-                      RH International
-                    </span>
-                  </Link>
-                  <button
-                    onClick={() => setOpen(false)}
-                    className="p-2 rounded-lg hover:bg-secondary/50 text-foreground transition-colors"
-                  >
-                    <X size={20} />
-                  </button>
-                </div>
-
-                {/* Sidebar Scrollable Content */}
-                <div className="px-6 py-5 flex flex-col gap-1 flex-1 overflow-y-auto">
-                  {navLinks.map((link) =>
-                    link.megaCategories ? (
-                      <div key={link.label}>
-                        <button
-                          onClick={() => toggleMobileMenu(link.label)}
-                          className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-all ${isDropdownActive(link)
-                              ? "text-primary bg-primary/5"
-                              : "text-muted-foreground hover:text-foreground hover:bg-secondary/40"
-                            }`}
-                        >
-                          {link.label}
-                          <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${mobileMenusOpen[link.label] ? "rotate-180" : ""}`} />
-                        </button>
-                        <AnimatePresence>
-                          {mobileMenusOpen[link.label] && (
-                            <motion.div
-                              initial={{ opacity: 0, height: 0 }}
-                              animate={{ opacity: 1, height: "auto" }}
-                              exit={{ opacity: 0, height: 0 }}
-                              className="overflow-hidden"
-                            >
-                              <div className="pl-2 pt-1 space-y-3">
-                                {link.megaCategories.map((cat) => (
-                                  <div key={cat.title}>
-                                    <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.15em] px-4 mb-1 block">{cat.title}</span>
-                                    {cat.items.map((item) => {
-                                      const Icon = item.icon;
-                                      return (
-                                        <Link
-                                          key={item.path}
-                                          href={item.path}
-                                          onClick={() => setOpen(false)}
-                                          className={`flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm transition-colors ${isActive(item.path) ? "text-primary font-medium" : "text-muted-foreground hover:text-foreground"
-                                            }`}
-                                        >
-                                          <Icon className="w-4 h-4" />
-                                          {item.label}
-                                        </Link>
-                                      );
-                                    })}
-                                  </div>
-                                ))}
-                                {link.label === "Procurement" && (
-                                  <Link
-                                    href="/services"
-                                    onClick={() => setOpen(false)}
-                                    className="flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-primary"
-                                  >
-                                    All Services <ArrowRight className="w-3.5 h-3.5" />
-                                  </Link>
-                                )}
-                              </div>
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
-                      </div>
-                    ) : (
-                      <Link
-                        key={link.path}
-                        href={link.path}
-                        onClick={() => setOpen(false)}
-                        className={`px-4 py-3 rounded-xl text-sm font-medium transition-all ${isActive(link.path)
-                            ? "text-primary bg-primary/5"
-                            : "text-muted-foreground hover:text-foreground hover:bg-secondary/40"
-                          }`}
-                      >
-                        {link.label}
-                      </Link>
-                    )
-                  )}
-                  {/* Admin links (mobile) */}
-                  {isAdmin && (
-                    <div className="pt-2 mt-2 border-t border-border/20">
-                      <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.15em] px-4 mb-1 block">Admin</span>
-                      {adminLinks.map((item) => {
-                        const Icon = item.icon;
-                        return (
-                          <Link
-                            key={item.path}
-                            href={item.path}
-                            onClick={() => setOpen(false)}
-                            className={`flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${(item.path === "/admin" ? location === "/admin" : location.startsWith(item.path))
-                                ? "text-primary bg-primary/5"
-                                : "text-muted-foreground hover:text-foreground"
-                              }`}
-                          >
-                            <Icon className="w-4 h-4" />
-                            {item.label}
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-
-                {/* Sidebar Fixed Footer */}
-                <div className="p-6 border-t border-border/20 bg-background/95 shrink-0">
-                  <Link
-                    href="/booking"
-                    onClick={() => setOpen(false)}
-                    className="w-full flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold bg-primary text-primary-foreground rounded-xl"
-                  >
-                    Get a Quote <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              </motion.div>
-            </>
-          )}
-        </AnimatePresence>
-      </motion.nav>
-
-      <QuoteModal open={quoteOpen} onClose={() => setQuoteOpen(false)} />
+            <div className="border-t border-slate-200 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] dark:border-white/10">
+              <Link href="/booking" onClick={() => setMobileOpen(false)} className={cn(quoteStyle, focusStyle, "min-h-11")}>
+                Get a Quote <ArrowUpRight aria-hidden="true" size={16} />
+              </Link>
+            </div>
+          </SheetContent>
+        </Sheet>
+      </div>
     </>
   );
-};
+}
 
-export default Navbar;
+function BrandMark() {
+  return (
+    <span className={cn(styles.brandMark, "grid size-8 shrink-0 place-items-center sm:size-10")}>
+      <Image src={logo} alt="" sizes="32px" className="size-7 object-contain sm:size-8" />
+    </span>
+  );
+}
+
+export default function Navbar() {
+  const pathname = usePathname() || "/";
+
+  return (
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-2 pt-2 sm:px-4 sm:pt-3">
+      <div className={cn(styles.frame, "pointer-events-auto relative mx-auto flex min-h-[60px] max-w-[1280px] items-center justify-between gap-2 px-2 sm:min-h-[64px] sm:px-3 xl:px-4")}>
+        <Link href="/" aria-label="RH International home" className={cn(styles.brand, "relative flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg text-[13px] sm:gap-2.5 sm:text-base", focusStyle)}>
+          <BrandMark />
+          <span className="font-bold tracking-tight text-[#0b1726] dark:text-white">
+            RH <span className="font-medium text-slate-700 dark:text-slate-200">International</span>
+          </span>
+        </Link>
+        <NavbarMenus key={pathname} pathname={pathname} />
+      </div>
+    </header>
+  );
+}

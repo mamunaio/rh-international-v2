@@ -1,0 +1,32 @@
+@media (hover: hover) and (pointer: fine) {
+  .supportItem > summary:hover {
+    background-color: hsl(var(--primary) / 0.08);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .supportItem > summary {
+    transition: background-color 180ms ease;
+  }
+
+  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+    .supportItem {
+      interpolate-size: allow-keywords;
+    }
+
+    .supportItem::details-content {
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      transition:
+        block-size 280ms ease,
+        opacity 220ms ease,
+        content-visibility 280ms allow-discrete;
+    }
+
+    .supportItem[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
+}

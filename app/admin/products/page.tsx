@@ -1,1 +1,1 @@
-export default function ProductsPage() { return <div>Admin Products Page</div>; }
+export { AdminProducts as default } from "@/components/admin/AdminRecords";

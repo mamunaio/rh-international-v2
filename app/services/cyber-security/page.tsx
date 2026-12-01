@@ -1,161 +1,128 @@
 "use client";
 
-import ServicePageLayout from "@/components/ServicePageLayout";
-import { CheckCircle2, ShieldCheck, Terminal, Server, Lock, Search } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, ChevronRight, ShieldCheck } from "lucide-react";
+import HomepageFooter from "@/components/HomepageFooter";
+import Navbar from "@/components/Navbar";
+import ServiceSupportAccordion from "@/components/ServiceSupportAccordion";
+import cardStyles from "@/components/HomepageCards.module.css";
+import { cn } from "@/lib/utils";
 
-const CyberSecurity = () => (
-  <ServicePageLayout
-     title="Cyber Security & Auditing"
-    subtitle="Penetration Testing & Vulnerability Assessment"
-    description="Protect your digital assets with enterprise-grade cyber security solutions. We offer comprehensive penetration testing, website auditing, and infrastructure vulnerability assessments."
-    icon={ShieldCheck}
-    primaryCtaText="Request Security Audit"
-    secondaryCtaText="Consult with an Expert"
-    features={[
-      {
-        title: "Penetration Testing (Pentest)",
-        description: "We simulate real-world cyber attacks on your web applications, networks, and APIs to identify exploitable vulnerabilities before malicious hackers do.",
-        image: "/images/services/Penetration-Testing-Execution.png"
-      },
-      {
-        title: "Website & Code Auditing",
-        description: "Deep-dive analysis of your source code and website architecture to ensure compliance with global security standards (OWASP Top 10) and best practices.",
-        image: "/images/services/Website-and-Code-Auditing.png"
-      },
-      {
-        title: "Vulnerability Assessment",
-        description: "Automated and manual scanning of your digital infrastructure to detect misconfigurations, outdated software, and potential security loopholes.",
-        image: "/images/services/Vulnerability-Dashboard.png"
-      },
-      {
-        title: "Incident Response & Mitigation",
-        description: "Rapid response strategies and actionable remediation plans to patch vulnerabilities, secure data, and prevent future breaches.",
-        image: "/images/services/Incident-Response.png"
-      }
-    ]}
-    highlights={[
-      "OWASP Compliant: Our testing methodologies strictly adhere to OWASP and industry best practices.",
-      "Actionable Reports: We don't just find bugs; we provide detailed, developer-friendly reports with step-by-step mitigation guidance.",
-      "Zero Downtime Testing: Our non-disruptive testing approach ensures your business operations remain unaffected during the audit."
-    ]}
-  >
-    {/* Additional Content Section 1: Core Services */}
-    <div className="mb-20">
-      <h3 className="text-3xl font-bold text-foreground mb-10 flex items-center gap-3" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-        <Lock className="w-8 h-8 text-primary" />
-        Security <span className="text-gradient-cyan">Audit Vectors</span>
-      </h3>
-      
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="p-8 rounded-3xl bg-card border border-border/50 hover:border-primary/50 transition-colors">
-          <h4 className="text-xl font-bold mb-4 text-foreground flex items-center gap-2">
-            <Search className="w-5 h-5 text-primary" /> Web Application Security
-          </h4>
-          <ul className="space-y-3">
-            <li className="flex items-center gap-2 text-muted-foreground"><CheckCircle2 className="w-4 h-4 text-primary" /> SQL Injection (SQLi) & XSS Testing</li>
-            <li className="flex items-center gap-2 text-muted-foreground"><CheckCircle2 className="w-4 h-4 text-primary" /> Authentication Bypass Analysis</li>
-            <li className="flex items-center gap-2 text-muted-foreground"><CheckCircle2 className="w-4 h-4 text-primary" /> API Endpoint Vulnerability Scans</li>
-          </ul>
-        </div>
+const description = "Review the security of your website, applications, and infrastructure. Get a prioritized report, practical remediation recommendations, and follow-up verification.";
 
-        <div className="p-8 rounded-3xl bg-card border border-border/50 hover:border-primary/50 transition-colors">
-          <h4 className="text-xl font-bold mb-4 text-foreground flex items-center gap-2">
-            <Server className="w-5 h-5 text-primary" /> Network & Infrastructure
-          </h4>
-          <ul className="space-y-3">
-            <li className="flex items-center gap-2 text-muted-foreground"><CheckCircle2 className="w-4 h-4 text-primary" /> Cloud Server Configuration Audit</li>
-            <li className="flex items-center gap-2 text-muted-foreground"><CheckCircle2 className="w-4 h-4 text-primary" /> Port Scanning & Firewall Rules</li>
-            <li className="flex items-center gap-2 text-muted-foreground"><CheckCircle2 className="w-4 h-4 text-primary" /> Malware & Backdoor Detection</li>
-          </ul>
-        </div>
-      </div>
-    </div>
+const services = [
+  {
+    title: "Website, Application & Code Review",
+    description: "Review in-scope applications, APIs, and source code for weaknesses in authentication, access controls, and handling of sensitive data.",
+  },
+  {
+    title: "Infrastructure & Configuration Review",
+    description: "Review in-scope cloud services, server settings, and software inventories for configuration gaps, unnecessary exposure, and outdated components.",
+  },
+  {
+    title: "Risk Reporting & Remediation",
+    description: "Receive a prioritized summary of findings, affected systems, business impact, and recommended fixes so your team can plan the work.",
+  },
+  {
+    title: "Remediation Verification",
+    description: "After your team applies fixes, agree which findings to recheck and receive an updated record of what was resolved and what remains open.",
+  },
+];
 
-    {/* Additional Content Section 2: Mockups / Visuals */}
-    <div className="mb-20">
-      <h3 className="text-3xl font-bold text-foreground mb-10 flex items-center gap-3" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-        <Terminal className="w-8 h-8 text-primary" />
-        Advanced <span className="text-gradient-cyan">Threat Analysis</span>
-      </h3>
-      
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {/* Large Main Image */}
-        <div className="group relative rounded-3xl overflow-hidden h-[300px] md:h-[400px] border border-border/30 bg-card/20 shadow-lg md:col-span-2 lg:col-span-2">
-          <img 
-            src="/images/services/Penetration-Testing-Execution.png" 
-            alt="Penetration Testing Execution" 
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/40 to-transparent flex items-end p-6 md:p-8">
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-400 text-xs font-bold uppercase tracking-widest mb-3 backdrop-blur-md border border-cyan-500/20">
-                Primary Phase
+const auditStages = [
+  { title: "Agree on Scope", description: "Define the systems, review objectives, written authorization, and any operational constraints before work begins." },
+  { title: "Review the Findings", description: "Walk through priority issues and agree which fixes your team should address first." },
+  { title: "Verify the Fixes", description: "Recheck agreed findings after remediation and record the result for handover." },
+];
+
+const container = "mx-auto w-full max-w-[68rem]";
+const section = "px-5 py-9 sm:px-8 lg:py-13";
+const typeface = "[font-family:'Space_Grotesk',sans-serif]";
+const heading = cn(typeface, "text-balance text-3xl font-bold leading-tight tracking-tight text-foreground lg:text-4xl");
+const panel = "rounded-[20px_7px_20px_7px] border border-border bg-card dark:border-[#2b4052] dark:bg-[#122235]";
+const focus = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary";
+const button = cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-[12px_5px_12px_5px] px-5 py-2.5 text-center text-sm font-bold", focus);
+const primary = "bg-primary text-primary-foreground hover:bg-primary/90";
+const secondary = "border border-border bg-card text-foreground hover:border-primary/60 hover:bg-primary/5";
+
+export default function CyberSecurity() {
+  return (
+    <div id="cyber-security-top" className={cn("relative isolate min-h-screen overflow-x-clip bg-background", cardStyles.cards)}>
+      <Navbar />
+      <main className="relative z-10">
+        <section aria-labelledby="cyber-security-heading" className="bg-[radial-gradient(ellipse_at_top_right,hsl(var(--primary)/0.10),transparent_68%)] px-5 pb-9 pt-24 sm:px-8 lg:pb-13 lg:pt-28">
+          <div className={container}>
+            <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 text-sm text-muted-foreground lg:mb-7">
+              <Link href="/services" className={cn("inline-flex min-h-11 items-center hover:text-primary", focus)}>Services</Link>
+              <ChevronRight aria-hidden="true" size={15} className="shrink-0" />
+              <span aria-current="page" className="font-medium text-foreground">Cyber Security &amp; Auditing</span>
+            </nav>
+            <div className="relative isolate overflow-hidden rounded-[26px_8px_26px_8px] border border-border bg-background">
+              <Image src="/images/services/security-audit-scope.webp" alt="A security auditor reviewing the audit scope with an IT lead" fill preload sizes="(min-width: 1150px) 1088px, 100vw" className="-z-20 object-cover object-right" />
+              <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,hsl(var(--background))_0%,hsl(var(--background))_60%,hsl(var(--background)/0.85)_73%,transparent_100%)] md:bg-[linear-gradient(90deg,hsl(var(--background))_0%,hsl(var(--background)/0.98)_40%,hsl(var(--background)/0.80)_53%,hsl(var(--background)/0.12)_82%)]" />
+              <div className="min-w-0 px-5 pb-44 pt-7 sm:px-8 md:w-[64%] md:pb-12 md:pt-12 lg:px-12 lg:pb-16 lg:pt-16">
+                <p className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
+                  <ShieldCheck aria-hidden="true" size={17} className="shrink-0" /> Defensive Security Review
+                </p>
+                <h1 id="cyber-security-heading" className={cn(typeface, "text-pretty text-[clamp(2.5rem,6vw,4.75rem)] font-bold leading-[1.02] tracking-tight text-foreground")}>
+                  Cyber Security &amp; <span className="text-gradient-cyan">Auditing</span>
+                </h1>
+                <p className="mt-5 max-w-[44ch] text-base leading-relaxed text-muted-foreground">{description}</p>
+                <Link href="/contact" data-home-button="" className={cn(button, primary, "mt-6 w-full sm:w-auto")}>
+                  Request a Security Audit <ArrowRight data-home-button-arrow="" aria-hidden="true" size={17} className="shrink-0" />
+                </Link>
               </div>
-              <h4 className="text-2xl md:text-3xl font-bold text-white mb-2" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Penetration Testing Execution</h4>
-              <p className="text-white/80 text-sm md:text-base max-w-lg">Simulated attacks identifying complex codebase vulnerabilities before they can be exploited.</p>
             </div>
           </div>
-        </div>
+        </section>
 
-        {/* Top Right Square Image */}
-        <div className="group relative rounded-3xl overflow-hidden h-[300px] md:h-[400px] border border-border/30 bg-card/20 shadow-lg">
-          <img 
-            src="/images/services/Vulnerability-Dashboard.png" 
-            alt="Vulnerability Dashboard" 
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent flex items-end p-6">
-            <div>
-              <h4 className="text-xl font-bold text-white mb-2" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Vulnerability Dashboard</h4>
-              <p className="text-white/70 text-sm">Real-time threat monitoring metrics.</p>
+        <section aria-labelledby="cyber-security-review-heading" className={section}>
+          <div className={container}>
+            <h2 id="cyber-security-review-heading" className={cn(heading, "mb-5 lg:mb-7")}>What We <span className="text-gradient-cyan">Review</span></h2>
+            <ServiceSupportAccordion
+              name="cyber-security-review"
+              image={{ src: "/images/services/security-remediation-review.webp", alt: "Security auditors reviewing a risk register and remediation checklist" }}
+              features={services}
+              className={panel}
+            />
+          </div>
+        </section>
+
+        <section aria-labelledby="cyber-security-process-heading" className={section}>
+          <div className={container}>
+            <h2 id="cyber-security-process-heading" className={cn(heading, "mb-5 lg:mb-7")}>From Scope to <span className="text-gradient-cyan">Verification</span></h2>
+            <ol className="grid gap-5 md:grid-cols-3">
+              {auditStages.map(({ title, description }) => (
+                <li key={title} data-home-card="" className={cn(panel, "p-6 sm:p-8")}>
+                  <h3 className={cn(typeface, "text-xl font-bold text-foreground")}>
+                    <span className="text-gradient-cyan">{title}</span>
+                  </h3>
+                  <p className="mt-3 leading-relaxed text-muted-foreground">{description}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section aria-labelledby="cyber-security-contact-heading" className={section}>
+          <div className={container}>
+            <div className={cn(panel, "p-6 sm:p-9 lg:p-12")}>
+              <h2 id="cyber-security-contact-heading" className={heading}>Plan Your <span className="text-gradient-cyan">Security Audit</span></h2>
+              <p className="mt-3 max-w-[58ch] leading-relaxed text-muted-foreground">
+                Tell us which systems you want reviewed and what you need to learn. We’ll discuss scope, timing, and the deliverables your team needs.
+              </p>
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                <Link href="/contact" data-home-button="" className={cn(button, primary)}>
+                  Request a Security Audit <ArrowRight data-home-button-arrow="" aria-hidden="true" size={17} className="shrink-0" />
+                </Link>
+                <Link href="/services" data-home-button="" className={cn(button, secondary)}>View All Services</Link>
+              </div>
             </div>
           </div>
-        </div>
-
-        {/* 3 Bottom Images */}
-        <div className="group relative rounded-3xl overflow-hidden h-[250px] md:h-[300px] border border-border/30 bg-card/20 shadow-lg">
-          <img 
-            src="/images/services/Website-and-Code-Auditing.png" 
-            alt="Website and Code Auditing" 
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent flex items-end p-6">
-            <div>
-              <h4 className="text-lg md:text-xl font-bold text-white mb-1">Website & Code Audit</h4>
-            </div>
-          </div>
-        </div>
-
-        <div className="group relative rounded-3xl overflow-hidden h-[250px] md:h-[300px] border border-border/30 bg-card/20 shadow-lg">
-          <img 
-            src="/images/services/Networ-Infrastructure-Audit.png" 
-            alt="Network Infrastructure Audit" 
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent flex items-end p-6">
-            <div>
-              <h4 className="text-lg md:text-xl font-bold text-white mb-1">Network Infrastructure</h4>
-            </div>
-          </div>
-        </div>
-
-        <div className="group relative rounded-3xl overflow-hidden h-[250px] md:h-[300px] border border-border/30 bg-card/20 shadow-lg md:col-span-2 lg:col-span-1">
-          <img 
-            src="/images/services/Incident-Response.png" 
-            alt="Incident Response" 
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent flex items-end p-6">
-            <div>
-              <h4 className="text-lg md:text-xl font-bold text-white mb-1">Incident Response</h4>
-            </div>
-          </div>
-        </div>
-
-      </div>
+        </section>
+      </main>
+      <HomepageFooter topHref="#cyber-security-top" />
     </div>
-
-  </ServicePageLayout>
-);
-
-export default CyberSecurity;
+  );
+}

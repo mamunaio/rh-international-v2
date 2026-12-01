@@ -1,7 +1,4 @@
-"use client";
-
-import { motion } from "framer-motion";
-import { Star, Quote } from "lucide-react";
+import { Quote, Star } from "lucide-react";
 
 const testimonials = [
   {
@@ -36,112 +33,59 @@ const testimonials = [
   },
 ];
 
-const TestimonialsSection = () => (
-  <section className="relative z-10 py-12 md:py-16 px-6 overflow-hidden">
-    {/* Animated Background Orbs */}
-    <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/20 rounded-full blur-[120px] animate-pulse" />
-    <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-purple-500/10 rounded-full blur-[150px] animate-pulse delay-1000" />
-    
-    <div className="max-w-7xl mx-auto relative z-10">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        className="text-center mb-16"
-      >
-        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/20 bg-primary/10 mb-6">
-          <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-          <span className="text-xs text-primary font-bold tracking-widest uppercase">Client Success</span>
+function TestimonialCard({ testimonial }: { testimonial: (typeof testimonials)[number] }) {
+  const { name, role, text, rating } = testimonial;
+  const initials = name.split(" ").filter((word) => !word.endsWith(".")).map((word) => word[0]).join("");
+
+  return (
+    <figure data-home-card="" className="flex h-full flex-col rounded-[20px_6px_20px_6px] border border-border bg-card p-5 shadow-[0_12px_28px_-22px_rgba(0,0,0,0.65)] dark:border-[#2b4052] dark:bg-[#122235] sm:p-6">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <span data-home-card-icon="" className="grid size-10 place-items-center rounded-[12px_5px_12px_5px] border border-primary/25 bg-primary/10">
+          <Quote aria-hidden="true" size={19} strokeWidth={1.75} className="text-primary" />
+        </span>
+        <span role="img" aria-label={rating + " out of 5 stars"} className="flex gap-1">
+          {Array.from({ length: rating }, (_, index) => (
+            <Star key={index} aria-hidden="true" size={15} className="fill-amber-400 text-amber-400" />
+          ))}
+        </span>
+      </div>
+
+      <blockquote className="flex-1 text-base leading-[1.65] text-foreground/80">
+        <p>“{text}”</p>
+      </blockquote>
+
+      <figcaption className="mt-5 flex items-center gap-3 border-t border-border pt-4 dark:border-white/10">
+        <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-[11px_4px_11px_4px] border border-primary/25 bg-primary/10 text-xs font-bold text-primary">
+          {initials}
+        </span>
+        <div className="min-w-0">
+          <p className="text-sm font-bold leading-snug text-foreground sm:text-base">{name}</p>
+          <p className="mt-1 text-xs font-medium uppercase leading-relaxed tracking-wide text-primary">{role}</p>
         </div>
+      </figcaption>
+    </figure>
+  );
+}
+
+export default function TestimonialsSection() {
+  return (
+    <section aria-labelledby="testimonials-heading" className="relative z-10 px-5 py-14 sm:px-8 lg:py-20">
+      <div className="mx-auto max-w-[68rem]">
         <h2
-          className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground tracking-tight mb-6"
-          style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+          id="testimonials-heading"
+          className="mx-auto mb-7 max-w-3xl text-balance text-center text-[clamp(2rem,5vw,3.75rem)] font-bold leading-[1.06] tracking-[-0.035em] text-foreground sm:mb-9"
         >
-          Don't just take <br className="hidden md:block" />
-          <span className="text-gradient-cyan">our word for it.</span>
+          Don’t just take <span className="text-gradient-cyan">our word for it.</span>
         </h2>
-      </motion.div>
-    </div>
 
-    {/* Infinite Marquee Rows */}
-    <div className="relative max-w-[100vw] overflow-hidden flex flex-col gap-8 -mx-6 px-6">
-      
-      {/* Left/Right Fade Gradients for Marquee */}
-      <div className="absolute left-0 top-0 bottom-0 w-32 bg-gradient-to-r from-background to-transparent z-20 pointer-events-none" />
-      <div className="absolute right-0 top-0 bottom-0 w-32 bg-gradient-to-l from-background to-transparent z-20 pointer-events-none" />
-
-      {/* Row 1: Moving Left */}
-      <div className="flex animate-[marquee_40s_linear_infinite] whitespace-nowrap hover:[animation-play-state:paused]">
-        {[...Array(2)].map((_, rep) => (
-          <div key={rep} className="flex gap-6 px-3 pt-4">
-            {testimonials.map((t, i) => (
-              <div
-                key={`${rep}-${i}`}
-                className="w-[350px] md:w-[450px] shrink-0 p-8 rounded-3xl border border-border/40 bg-card/40 backdrop-blur-xl hover:bg-card/80 hover:-translate-y-2 hover:shadow-[0_0_40px_hsl(var(--primary)/0.15)] hover:border-primary/50 transition-all duration-500 whitespace-normal group"
-              >
-                <Quote className="w-10 h-10 text-primary/20 group-hover:text-primary/50 transition-colors duration-500 mb-6" />
-                <div className="flex items-center gap-1 mb-6">
-                  {[...Array(t.rating)].map((_, s) => (
-                    <Star key={s} className="w-4 h-4 text-amber-400 fill-amber-400 drop-shadow-sm" />
-                  ))}
-                </div>
-                <p className="text-base text-foreground/80 leading-relaxed mb-8 min-h-[100px]">
-                  "{t.text}"
-                </p>
-                <div className="flex items-center gap-4 pt-6 border-t border-border/40 group-hover:border-primary/20 transition-colors duration-500">
-                  <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary/20 to-primary/5 border border-primary/20 flex items-center justify-center">
-                    <span className="text-sm font-bold text-primary" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-                      {t.name.split(" ").map((n) => n[0]).join("")}
-                    </span>
-                  </div>
-                  <div>
-                    <p className="text-base font-bold text-foreground">{t.name}</p>
-                    <p className="text-xs text-primary font-medium tracking-wide uppercase mt-1">{t.role}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        ))}
+        <ul className="flex flex-wrap justify-center gap-4 sm:gap-5">
+          {testimonials.map((testimonial) => (
+            <li key={testimonial.name} className="min-w-0 basis-full sm:basis-[calc((100%-1.25rem)/2)] lg:basis-[calc((100%-2.5rem)/3)]">
+              <TestimonialCard testimonial={testimonial} />
+            </li>
+          ))}
+        </ul>
       </div>
-
-      {/* Row 2: Moving Right */}
-      <div className="flex animate-[marquee-reverse_45s_linear_infinite] whitespace-nowrap hover:[animation-play-state:paused]">
-        {[...Array(2)].map((_, rep) => (
-          <div key={rep} className="flex gap-6 px-3">
-            {[...testimonials].reverse().map((t, i) => (
-              <div
-                key={`${rep}-rev-${i}`}
-                className="w-[350px] md:w-[450px] shrink-0 p-8 rounded-3xl border border-border/40 bg-card/40 backdrop-blur-xl hover:bg-card/80 hover:-translate-y-2 hover:shadow-[0_0_40px_hsl(var(--primary)/0.15)] hover:border-primary/50 transition-all duration-500 whitespace-normal group"
-              >
-                <Quote className="w-10 h-10 text-primary/20 group-hover:text-primary/50 transition-colors duration-500 mb-6" />
-                <div className="flex items-center gap-1 mb-6">
-                  {[...Array(t.rating)].map((_, s) => (
-                    <Star key={s} className="w-4 h-4 text-amber-400 fill-amber-400 drop-shadow-sm" />
-                  ))}
-                </div>
-                <p className="text-base text-foreground/80 leading-relaxed mb-8 min-h-[100px]">
-                  "{t.text}"
-                </p>
-                <div className="flex items-center gap-4 pt-6 border-t border-border/40 group-hover:border-primary/20 transition-colors duration-500">
-                  <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary/20 to-primary/5 border border-primary/20 flex items-center justify-center">
-                    <span className="text-sm font-bold text-primary" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-                      {t.name.split(" ").map((n) => n[0]).join("")}
-                    </span>
-                  </div>
-                  <div>
-                    <p className="text-base font-bold text-foreground">{t.name}</p>
-                    <p className="text-xs text-primary font-medium tracking-wide uppercase mt-1">{t.role}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        ))}
-      </div>
-
-    </div>
-  </section>
-);
-
-export default TestimonialsSection;
+    </section>
+  );
+}

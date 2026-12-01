@@ -17,6 +17,8 @@ import { checkRateLimit, getClientIp } from '@/lib/rate-limiter';
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
+const bookingUnavailable = "Online booking is temporarily unavailable. Please contact our team to schedule.";
+
 interface BookingRequestBody {
   name?: unknown;
   email?: unknown;
@@ -214,8 +216,8 @@ export async function POST(request: Request) {
     if (!smtpHost || !smtpUser || !smtpPass) {
       console.error('Booking email dispatch failed: SMTP configuration is missing or incomplete');
       return NextResponse.json(
-        { success: false, error: 'Service temporarily unavailable. Please try again later.' },
-        { status: 500 }
+        { success: false, error: bookingUnavailable },
+        { status: 503 }
       );
     }
 
@@ -235,8 +237,9 @@ export async function POST(request: Request) {
     }
 
     // Save the new booking with database-enforced compound index protection
+    let reservation;
     try {
-      await Booking.create({
+      reservation = await Booking.create({
         name: trimmedName,
         email: trimmedEmail,
         company: trimmedCompany,
@@ -430,13 +433,26 @@ export async function POST(request: Request) {
 
     const safeHeaderSubject = `New Booking Request: ${sanitizeHeader(trimmedName)} - ${sanitizeHeader(trimmedService)}`;
 
-    await transporter.sendMail({
-      from: `"RH Booking System" <${senderEmail}>`,
-      to: toEmail,
-      replyTo: trimmedEmail,
-      subject: safeHeaderSubject,
-      html: htmlTemplate,
-    });
+    try {
+      await transporter.sendMail({
+        from: `"RH Booking System" <${senderEmail}>`,
+        to: toEmail,
+        replyTo: trimmedEmail,
+        subject: safeHeaderSubject,
+        html: htmlTemplate,
+      });
+    } catch (deliveryError) {
+      try {
+        await Booking.deleteOne({ _id: reservation._id, status: 'pending' });
+      } catch (cleanupError) {
+        console.error('Failed to release booking reservation after email failure:', cleanupError);
+      }
+      const error = deliveryError as { code?: string; responseCode?: number } | null;
+      console.error("Booking email delivery failed:", { code: error?.code, responseCode: error?.responseCode });
+      return NextResponse.json({ success: false, error: bookingUnavailable }, { status: 503 });
+    } finally {
+      transporter.close();
+    }
 
     return NextResponse.json({ success: true });
   } catch (error: unknown) {

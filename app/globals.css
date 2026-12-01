@@ -112,6 +112,12 @@
     background: hsl(213 60% 45% / 0.15);
     color: hsl(220 30% 15%);
   }
+
+  .dark::selection,
+  .dark ::selection {
+    background: hsl(213 55% 32%);
+    color: hsl(var(--foreground));
+  }
 }
 
 @layer utilities {

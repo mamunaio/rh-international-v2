@@ -1,0 +1,49 @@
+.surface::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: hsl(var(--background));
+  mask-image: linear-gradient(transparent, #000 clamp(2rem, 4vw, 3rem));
+  content: "";
+}
+
+:global(.dark) .surface::before {
+  background: #0b1928;
+}
+
+.wordmarkFrame {
+  container-type: inline-size;
+}
+
+.wordmark {
+  margin-top: 1rem;
+  padding-block: 0.55rem;
+  color: hsl(var(--foreground) / 0.36);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: clamp(1.6rem, 8.25vw, 7.25rem);
+  font-size: 11.4cqi;
+  font-weight: 700;
+  letter-spacing: -0.034em;
+  word-spacing: 0.1em;
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+@supports (background-clip: text) {
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+    .wordmark:hover {
+      color: transparent;
+      background-image:
+        radial-gradient(
+          ellipse clamp(5rem, 13vw, 14rem) 80% at var(--wordmark-x, 50%) var(--wordmark-y, 50%),
+          var(--wordmark-highlight, hsl(var(--rh-green))) 20%,
+          transparent 100%
+        ),
+        linear-gradient(hsl(var(--foreground) / 0.36), hsl(var(--foreground) / 0.36));
+      background-clip: text;
+    }
+  }
+}

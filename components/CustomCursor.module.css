@@ -1,0 +1,30 @@
+.layer {
+  --cursor-color: #1d63ed;
+  --cursor-halo: #2676ff;
+  --cursor-edge: #fff;
+}
+
+:global(.dark) .layer {
+  --cursor-color: #67f3ff;
+  --cursor-halo: #22d3ee;
+  --cursor-edge: #081b30;
+}
+
+.core {
+  background: var(--cursor-color);
+  box-shadow: 0 0 0 1px var(--cursor-edge), 0 0 12px var(--cursor-halo);
+}
+
+.solidRing {
+  border-color: var(--cursor-color);
+  box-shadow: 0 0 0 1px var(--cursor-edge), 0 0 8px color-mix(in srgb, var(--cursor-halo) 65%, transparent);
+}
+
+.dashedRing {
+  border-color: color-mix(in srgb, var(--cursor-color) 80%, transparent);
+}
+
+.wave {
+  border-color: var(--cursor-color);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--cursor-halo) 75%, transparent);
+}

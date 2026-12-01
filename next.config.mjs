@@ -16,6 +16,7 @@ const cspHeader = `
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: false,
+  devIndicators: false,
   images: {
     remotePatterns: [
       {

@@ -2,10 +2,11 @@
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { ShoppingBag, CreditCard, Truck, Shield, ChevronLeft, Check, LogIn } from "lucide-react";
-import { useRouter, usePathname } from "next/navigation";
+import { ShoppingBag, CreditCard, Truck, ChevronLeft, Check, LogIn } from "lucide-react";
 import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import HomepageFooter from "@/components/HomepageFooter";
+import cardStyles from "@/components/HomepageCards.module.css";
+import { shopUrl } from "@/data/footer";
 import { useToast } from "@/hooks/use-toast";
 import { useProducts } from "@/hooks/use-products";
 import { useAuth } from "@/hooks/use-auth";
@@ -17,8 +18,6 @@ interface CartItem {
 }
 
 const Checkout = () => {
-  const navigate = useRouter();
-  const location = usePathname();
   const { toast } = useToast();
   const { user, loading: authLoading } = useAuth();
   const { data: products = [] } = useProducts();
@@ -40,14 +39,7 @@ const Checkout = () => {
   const [orderId, setOrderId] = useState<string | null>(null);
   const [placingOrder, setPlacingOrder] = useState(false);
 
-  const [shipping, setShipping] = useState({
-    firstName: "", lastName: "", email: "", phone: "",
-    address: "", city: "", state: "", zip: "", country: "Bangladesh",
-  });
 
-  const [payment, setPayment] = useState({
-    cardNumber: "", expiry: "", cvv: "", cardName: "",
-  });
 
   const subtotal = cartItems.reduce((sum, item) => {
     const p = products.find((pr) => pr.id === item.id);
@@ -76,7 +68,6 @@ const Checkout = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           items: orderItems,
-          total_amount: Number(total.toFixed(2)),
         }),
       });
 
@@ -87,8 +78,9 @@ const Checkout = () => {
       }
 
       setOrderId(data.order._id);
+      sessionStorage.removeItem("cartItems");
       setOrderPlaced(true);
-      toast({ title: "Order Placed!", description: "Your order has been placed successfully." });
+      toast({ title: "Order Placed!", description: "Your order request is pending review." });
     } catch (error: any) {
       toast({ title: "Order failed", description: error.message, variant: "destructive" });
     } finally {
@@ -99,50 +91,50 @@ const Checkout = () => {
   // Auth gate — must be logged in
   if (!authLoading && !user) {
     return (
-      <div className="min-h-screen bg-background relative overflow-hidden">
+      <div id="checkout-top" className={cardStyles.cards + " relative isolate min-h-screen overflow-x-clip bg-background"}>
         <div className="fixed inset-0 mesh-gradient pointer-events-none" />
         <Navbar />
         <div className="relative z-10 pt-40 pb-20 text-center px-6">
           <LogIn className="w-20 h-20 text-muted-foreground/20 mx-auto mb-6" />
           <h1 className="text-4xl md:text-6xl font-bold text-foreground mb-3" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-            Sign in to checkout
+            Sign in to <span className="text-gradient-cyan">checkout</span>
           </h1>
           <p className="text-muted-foreground mb-8">You need an account to place an order.</p>
           <Link
-            href="/auth"
+            href="/auth?callbackUrl=%2Fcheckout"
             className="inline-flex items-center gap-2 px-8 py-3 bg-primary text-primary-foreground font-semibold rounded-xl hover:bg-primary/90 transition-all"
           >
             <LogIn className="w-4 h-4" /> Sign In or Create Account
           </Link>
         </div>
-        <Footer />
+        <HomepageFooter topHref="#checkout-top" />
       </div>
     );
   }
 
   if (cartItems.length === 0 && !orderPlaced) {
     return (
-      <div className="min-h-screen bg-background relative overflow-hidden">
+      <div id="checkout-top" className={cardStyles.cards + " relative isolate min-h-screen overflow-x-clip bg-background"}>
         <div className="fixed inset-0 mesh-gradient pointer-events-none" />
         <Navbar />
         <div className="relative z-10 pt-40 pb-20 text-center px-6">
           <ShoppingBag className="w-20 h-20 text-muted-foreground/20 mx-auto mb-6" />
           <h1 className="text-4xl md:text-6xl font-bold text-foreground mb-3" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-            Your cart is empty
+            Your cart is <span className="text-gradient-cyan">empty</span>
           </h1>
           <p className="text-muted-foreground mb-8">Add some products before checking out.</p>
-          <button onClick={() => navigate.push("/shop")} className="px-8 py-3 bg-primary text-primary-foreground font-semibold rounded-xl hover:bg-primary/90 transition-all">
+          <a href={shopUrl} className="px-8 py-3 bg-primary text-primary-foreground font-semibold rounded-xl hover:bg-primary/90 transition-all">
             Browse Shop
-          </button>
+          </a>
         </div>
-        <Footer />
+        <HomepageFooter topHref="#checkout-top" />
       </div>
     );
   }
 
   if (orderPlaced) {
     return (
-      <div className="min-h-screen bg-background relative overflow-hidden">
+      <div id="checkout-top" className={cardStyles.cards + " relative isolate min-h-screen overflow-x-clip bg-background"}>
         <div className="fixed inset-0 mesh-gradient pointer-events-none" />
         <Navbar />
         <div className="relative z-10 pt-40 pb-20 text-center px-6">
@@ -152,71 +144,59 @@ const Checkout = () => {
             </div>
           </motion.div>
           <h1 className="text-4xl md:text-6xl font-bold text-foreground mb-3" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-            Order Confirmed!
+            Order Request <span className="text-gradient-cyan">Received</span>
           </h1>
-          <p className="text-muted-foreground mb-2">Thank you for your purchase.</p>
+          <p className="text-muted-foreground mb-2">Your order is pending review.</p>
           <p className="text-muted-foreground/60 text-sm mb-8">Order #{orderId?.slice(0, 8).toUpperCase()}</p>
-          <button onClick={() => navigate.push("/shop")} className="px-8 py-3 bg-primary text-primary-foreground font-semibold rounded-xl hover:bg-primary/90 transition-all">
+          <a href={shopUrl} className="px-8 py-3 bg-primary text-primary-foreground font-semibold rounded-xl hover:bg-primary/90 transition-all">
             Continue Shopping
-          </button>
+          </a>
         </div>
-        <Footer />
+        <HomepageFooter topHref="#checkout-top" />
       </div>
     );
   }
 
-  const inputClass =
-    "w-full px-4 py-3 text-sm rounded-xl bg-secondary/50 border border-border text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary/40 focus:shadow-[0_0_12px_hsl(var(--primary)/0.1)] transition-all";
-
   const steps = [
-    { num: 1, label: "Shipping" },
+    { num: 1, label: "Details" },
     { num: 2, label: "Payment" },
     { num: 3, label: "Review" },
   ];
 
   return (
-    <div className="min-h-screen bg-background relative overflow-hidden">
+    <div id="checkout-top" className={cardStyles.cards + " relative isolate min-h-screen overflow-x-clip bg-background"}>
       <div className="fixed inset-0 mesh-gradient pointer-events-none" />
       <Navbar />
 
       <section className="relative z-10 pt-32 pb-12 md:pb-16 px-6">
         <div className="max-w-5xl mx-auto">
-          <button onClick={() => navigate.push("/shop")} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-8">
+          <a href={shopUrl} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-8">
             <ChevronLeft className="w-4 h-4" /> Back to Shop
-          </button>
+          </a>
 
-          <div className="flex items-center justify-center gap-2 mb-12">
+          <h1 className="mb-6 text-4xl font-bold tracking-tight [font-family:'Space_Grotesk',sans-serif]">Secure <span className="text-gradient-cyan">Checkout</span></h1>
+          <div aria-label="Checkout progress" className="flex items-center justify-center gap-2 mb-8">
             {steps.map((s, i) => (
-              <div key={s.num} className="flex items-center gap-2">
+              <div key={s.num} aria-current={step === s.num ? "step" : undefined} className="flex items-center gap-2">
                 <div className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold transition-all ${step >= s.num ? "bg-primary text-primary-foreground shadow-[0_0_16px_hsl(var(--primary)/0.2)]" : "bg-secondary text-muted-foreground border border-border"}`}>
                   {step > s.num ? <Check className="w-4 h-4" /> : s.num}
                 </div>
                 <span className={`text-xs font-medium hidden sm:block ${step >= s.num ? "text-foreground" : "text-muted-foreground"}`}>{s.label}</span>
-                {i < steps.length - 1 && <div className={`w-12 h-px mx-1 ${step > s.num ? "bg-primary" : "bg-border/20"}`} />}
+                {i < steps.length - 1 && <div className={`w-5 h-px sm:w-12 mx-1 ${step > s.num ? "bg-primary" : "bg-border/20"}`} />}
               </div>
             ))}
           </div>
 
           <div className="grid lg:grid-cols-5 gap-8">
             <div className="lg:col-span-3">
-              <motion.div key={step} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3 }} className="glass-card rounded-2xl p-6 md:p-8">
+              <motion.div key={step} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3 }} className="rounded-[20px_7px_20px_7px] border border-border bg-card dark:border-[#2b4052] dark:bg-[#122235] p-6 md:p-8">
                 {step === 1 && (
                   <>
                     <div className="flex items-center gap-3 mb-6">
                       <Truck className="w-5 h-5 text-primary" />
-                      <h2 className="text-lg font-bold text-foreground" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Shipping Information</h2>
+                      <h2 className="text-lg font-bold text-foreground" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Order Details</h2>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <input className={inputClass} placeholder="First Name" value={shipping.firstName} onChange={(e) => setShipping({ ...shipping, firstName: e.target.value })} />
-                      <input className={inputClass} placeholder="Last Name" value={shipping.lastName} onChange={(e) => setShipping({ ...shipping, lastName: e.target.value })} />
-                      <input className={inputClass} placeholder="Email" type="email" value={shipping.email} onChange={(e) => setShipping({ ...shipping, email: e.target.value })} />
-                      <input className={inputClass} placeholder="Phone" value={shipping.phone} onChange={(e) => setShipping({ ...shipping, phone: e.target.value })} />
-                      <input className={`${inputClass} sm:col-span-2`} placeholder="Street Address" value={shipping.address} onChange={(e) => setShipping({ ...shipping, address: e.target.value })} />
-                      <input className={inputClass} placeholder="City" value={shipping.city} onChange={(e) => setShipping({ ...shipping, city: e.target.value })} />
-                      <input className={inputClass} placeholder="State / Region" value={shipping.state} onChange={(e) => setShipping({ ...shipping, state: e.target.value })} />
-                      <input className={inputClass} placeholder="ZIP / Postal Code" value={shipping.zip} onChange={(e) => setShipping({ ...shipping, zip: e.target.value })} />
-                      <input className={inputClass} placeholder="Country" value={shipping.country} onChange={(e) => setShipping({ ...shipping, country: e.target.value })} />
-                    </div>
+                    <p className="text-sm leading-relaxed text-muted-foreground">Review the items and estimated shipping charges in your order summary before continuing.</p>
                     <button onClick={() => setStep(2)} className="mt-6 w-full py-3.5 bg-primary text-primary-foreground font-semibold rounded-xl hover:bg-primary/90 transition-all text-sm">
                       Continue to Payment
                     </button>
@@ -227,20 +207,9 @@ const Checkout = () => {
                   <>
                     <div className="flex items-center gap-3 mb-6">
                       <CreditCard className="w-5 h-5 text-primary" />
-                      <h2 className="text-lg font-bold text-foreground" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Payment Details</h2>
+                      <h2 className="text-lg font-bold text-foreground" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Payment Options</h2>
                     </div>
-                    <div className="grid grid-cols-1 gap-4">
-                      <input className={inputClass} placeholder="Name on Card" value={payment.cardName} onChange={(e) => setPayment({ ...payment, cardName: e.target.value })} />
-                      <input className={inputClass} placeholder="Card Number" value={payment.cardNumber} onChange={(e) => setPayment({ ...payment, cardNumber: e.target.value })} />
-                      <div className="grid grid-cols-2 gap-4">
-                        <input className={inputClass} placeholder="MM / YY" value={payment.expiry} onChange={(e) => setPayment({ ...payment, expiry: e.target.value })} />
-                        <input className={inputClass} placeholder="CVV" value={payment.cvv} onChange={(e) => setPayment({ ...payment, cvv: e.target.value })} />
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 mt-4 text-xs text-muted-foreground">
-                      <Shield className="w-3.5 h-3.5 text-primary" />
-                      <span>Your payment is secured with 256-bit SSL encryption</span>
-                    </div>
+                    <p className="text-sm leading-relaxed text-muted-foreground">You can submit an order request here. To pay online, use the <a href={shopUrl} className="font-semibold text-primary underline">online shop</a>.</p>
                     <div className="flex gap-3 mt-6">
                       <button onClick={() => setStep(1)} className="flex-1 py-3.5 rounded-xl border border-border/30 text-sm font-medium text-muted-foreground hover:text-foreground transition-all">Back</button>
                       <button onClick={() => setStep(3)} className="flex-1 py-3.5 bg-primary text-primary-foreground font-semibold rounded-xl hover:bg-primary/90 transition-all text-sm">Review Order</button>
@@ -251,12 +220,6 @@ const Checkout = () => {
                 {step === 3 && (
                   <>
                     <h2 className="text-lg font-bold text-foreground mb-6" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Review Your Order</h2>
-                    <div className="mb-5 p-4 rounded-xl bg-secondary/50 border border-border">
-                      <p className="text-xs text-primary font-semibold uppercase tracking-wider mb-2">Shipping to</p>
-                      <p className="text-sm text-foreground">{shipping.firstName} {shipping.lastName}</p>
-                      <p className="text-xs text-muted-foreground">{shipping.address}, {shipping.city}, {shipping.state} {shipping.zip}</p>
-                      <p className="text-xs text-muted-foreground">{shipping.email} • {shipping.phone}</p>
-                    </div>
                     <div className="space-y-3 mb-5">
                       {cartItems.map((item) => {
                         const p = products.find((pr) => pr.id === item.id);
@@ -291,7 +254,7 @@ const Checkout = () => {
             </div>
 
             <div className="lg:col-span-2">
-              <div className="glass-card rounded-2xl p-6 sticky top-28">
+              <div className="rounded-[20px_7px_20px_7px] border border-border bg-card dark:border-[#2b4052] dark:bg-[#122235] p-6 sticky top-28">
                 <h3 className="text-sm font-bold text-foreground mb-5 uppercase tracking-wider" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Order Summary</h3>
                 <div className="space-y-3 mb-5 max-h-52 overflow-y-auto pr-1">
                   {cartItems.map((item) => {
@@ -340,7 +303,7 @@ const Checkout = () => {
         </div>
       </section>
 
-      <Footer />
+      <HomepageFooter topHref="#checkout-top" />
     </div>
   );
 };

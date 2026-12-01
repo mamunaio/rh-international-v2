@@ -1,149 +1,70 @@
-"use client";
-
-import { motion } from "framer-motion";
-import { ArrowRight, Mail, Phone, MapPin, MessageSquare, Sparkles } from "lucide-react";
+import { businessPhone, businessPhoneHref } from "@/data/contact";
 import Link from "next/link";
+import { ArrowRight, ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const contactMethods = [
-  { icon: Mail, label: "Email Us", value: "info@rhinternationalsc.com", href: "mailto:info@rhinternationalsc.com", color: "text-blue-400", bg: "bg-blue-500/10", border: "border-blue-500/20", glow: "group-hover:shadow-[0_0_30px_hsl(210,100%,50%,0.15)]" },
-  { icon: Phone, label: "Call Us", value: "+60 1164327651", href: "tel:+601164327651", color: "text-emerald-400", bg: "bg-emerald-500/10", border: "border-emerald-500/20", glow: "group-hover:shadow-[0_0_30px_hsl(150,100%,50%,0.15)]" },
-  { icon: MapPin, label: "Global HQ", value: "NVB Tower, Banani, Dhaka", href: "/global-presence", color: "text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/20", glow: "group-hover:shadow-[0_0_30px_hsl(35,100%,50%,0.15)]" },
+  { icon: Mail, label: "Email Us", value: "info@rhinternationalsc.com", href: "mailto:info@rhinternationalsc.com", iconStyle: "border-blue-500/20 bg-blue-500/10 text-blue-400" },
+  { icon: Phone, label: "Call Us", value: businessPhone, href: businessPhoneHref, iconStyle: "border-emerald-500/20 bg-emerald-500/10 text-emerald-400" },
+  { icon: MapPin, label: "Global HQ", value: "NVB Tower, Banani, Dhaka", href: "/global-presence", iconStyle: "border-amber-500/20 bg-amber-500/10 text-amber-400" },
 ];
 
-const CTASection = () => (
-  <section id="contact" className="relative z-10 py-12 md:py-16 px-4 sm:px-6 ">
-    
-    {/* Ambient Background Glows */}
-    <div className="absolute top-1/2 left-1/4 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[150px] pointer-events-none -translate-y-1/2 animate-pulse" />
-    <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-cyan-500/10 rounded-full blur-[120px] pointer-events-none animate-pulse delay-1000" />
+const focus = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary";
+const action = "inline-flex min-h-[3.25rem] w-full items-center justify-center gap-2.5 rounded-[12px_5px_12px_5px] px-4 py-3 text-center text-base font-bold leading-tight transition-colors motion-reduce:transition-none sm:w-auto sm:px-5";
 
-    <div className="max-w-6xl mx-auto">
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        className="relative rounded-[1.5rem] sm:rounded-[2.5rem] border border-border/30 bg-card/20 backdrop-blur-2xl  shadow-[0_0_50px_rgba(0,0,0,0.3)]"
-      >
-        {/* Shimmering Top Edge */}
-        <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-primary/80 to-transparent opacity-50" />
-        
-        {/* Huge Inner Glow */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-3xl h-[400px] bg-[radial-gradient(ellipse,hsl(var(--primary)/0.1),transparent_60%)] pointer-events-none" />
+export default function CTASection() {
+  return (
+    <section id="contact" aria-labelledby="homepage-cta-heading" className="relative z-10 scroll-mt-24 px-5 py-14 sm:px-8 lg:py-20">
+      <div className="relative isolate mx-auto max-w-[68rem] rounded-[24px_8px_24px_8px] border border-border bg-card px-4 py-6 shadow-[0_18px_45px_-30px_rgba(0,0,0,0.55)] dark:border-[#2b4052] dark:bg-[#122235] sm:p-8 lg:p-10">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] bg-[radial-gradient(ellipse_at_top_right,hsl(var(--primary)/0.10),transparent_65%)]" />
 
-        <div className="relative z-10 p-6 sm:p-10 md:p-16 lg:p-24">
-          <div className="grid lg:grid-cols-12 gap-16 lg:gap-20 items-center">
-            
-            {/* Left — Main Content (Spans 7 cols) */}
-            <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/30 bg-primary/10 mb-8">
-                <Sparkles className="w-4 h-4 text-primary" />
-                <span className="text-xs text-primary font-bold tracking-widest uppercase">Take The Next Step</span>
-              </div>
+        <div className="grid gap-7 lg:grid-cols-[1.25fr_0.9fr] lg:items-center lg:gap-10">
+          <div className="min-w-0">
+            <h2 id="homepage-cta-heading" className="text-[clamp(2rem,5vw,3.75rem)] font-bold leading-[1.06] tracking-[-0.035em] text-foreground">
+              Let’s Build <br />
+              <span className="inline-block text-gradient-cyan">Something Together.</span>
+            </h2>
+            <p className="mt-4 max-w-lg text-base leading-relaxed text-muted-foreground">
+              Tell us about your tender, solar installation, or digital project. We’ll discuss your goals and prepare a tailored proposal within 48 hours.
+            </p>
 
-              <h2
-                className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-foreground tracking-tight leading-[1.1] mb-6"
-                style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-              >
-                Let's Build <br />
-                <span className="text-gradient-cyan">Something Together.</span>
-              </h2>
-
-              <p className="text-base text-muted-foreground leading-relaxed mb-12 max-w-xl">
-                Whether you need support with a complex government tender, a solar panel installation, or a highly scalable digital platform—we are ready. Let's discuss your goals and get you a tailored proposal within 48 hours.
-              </p>
-
-              {/* Buttons */}
-              <div className="flex flex-col sm:flex-row gap-4 sm:gap-5 mb-14">
-                <Link
-                  href="/contact"
-                  className="group relative w-full sm:w-auto px-6 py-3.5 sm:px-8 sm:py-4 rounded-2xl overflow-hidden font-bold flex items-center justify-center gap-3 transition-all duration-300 hover:scale-105 hover:shadow-[0_0_40px_hsl(var(--primary)/0.4)]"
-                >
-                  <div className="absolute inset-0 bg-primary" />
-                  {/* Shimmer Effect */}
-                  <div className="absolute inset-0 translate-x-[-100%] group-hover:animate-[shimmer_1.5s_infinite] bg-gradient-to-r from-transparent via-white/20 to-transparent" />
-                  
-                  <span className="relative z-10 text-primary-foreground font-bold tracking-wide" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Get a Free Quote</span>
-                  <ArrowRight className="relative z-10 w-5 h-5 text-primary-foreground group-hover:translate-x-1 transition-transform" />
-                </Link>
-                
-                <Link
-                  href="/services"
-                  className="w-full sm:w-auto px-6 py-3.5 sm:px-8 sm:py-4 rounded-2xl text-base font-bold text-foreground border border-border/40 bg-card/40 backdrop-blur-sm hover:border-primary/50 hover:bg-primary/10 transition-all duration-300 flex items-center justify-center"
-                  style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-                >
-                  Explore Services
-                </Link>
-              </div>
-
-              {/* Trust Section */}
-              <div className="flex items-center gap-5 pt-8 border-t border-border/30">
-                <div className="flex -space-x-3">
-                  {[...Array(4)].map((_, i) => (
-                    <div
-                      key={i}
-                      className="w-12 h-12 rounded-full border-[3px] border-background bg-gradient-to-br from-secondary/80 to-secondary flex items-center justify-center shadow-lg relative"
-                    >
-                      {/* Avatar Inner Glow */}
-                      <div className="absolute inset-0 rounded-full border border-primary/20" />
-                      <span className="text-xs font-black text-muted-foreground/80 font-mono">
-                        {["A", "B", "R", "K"][i]}
-                      </span>
-                    </div>
-                  ))}
-                  <div className="w-12 h-12 rounded-full border-[3px] border-background bg-primary/20 flex items-center justify-center shadow-lg backdrop-blur-sm">
-                    <span className="text-xs font-bold text-primary">+96</span>
-                  </div>
-                </div>
-                <div>
-                  <p className="text-sm font-bold text-foreground">Trusted by 100+ clients</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">Across 5+ countries worldwide</p>
-                </div>
-              </div>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <Link href="/contact" data-home-button="" className={cn(action, focus, "bg-primary text-primary-foreground hover:bg-primary/90")}>
+                Get a Free Quote <ArrowRight data-home-button-arrow="" aria-hidden="true" size={17} className="shrink-0" />
+              </Link>
+              <Link href="/services" data-home-button="" className={cn(action, focus, "border border-border bg-card text-foreground hover:border-primary/60 hover:bg-primary/10 dark:border-[#3d5267] dark:bg-[#0e1e30] dark:hover:bg-primary/10")}>
+                Explore Services
+              </Link>
             </div>
 
-            {/* Right — Contact Methods (Spans 5 cols) */}
-            <div className="lg:col-span-5 space-y-5">
-              {contactMethods.map((method, i) => {
-                const Icon = method.icon;
-                const isLink = method.href.startsWith("/");
-                const Wrapper = isLink ? Link : "a";
-                
-                return (
-                  <motion.div
-                    key={method.label}
-                    initial={{ opacity: 0, x: 20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.2 + i * 0.1 }}
-                  >
-                    <Wrapper
-                      href={method.href}
-                      className={`group block p-6 rounded-2xl border border-border/30 bg-card/30 backdrop-blur-sm hover:bg-card/60 transition-all duration-500 hover:-translate-y-1 ${method.glow}`}
-                    >
-                      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
-                        <div className={`w-14 h-14 rounded-xl flex items-center justify-center border shrink-0 transition-transform duration-500 group-hover:scale-110 ${method.bg} ${method.border}`}>
-                          <Icon className={`w-6 h-6 ${method.color}`} />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-1">
-                            {method.label}
-                          </p>
-                          <p className="text-base sm:text-lg font-bold text-foreground group-hover:text-primary transition-colors break-all" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-                            {method.value}
-                          </p>
-                        </div>
-                      </div>
-                    </Wrapper>
-                  </motion.div>
-                );
-              })}
+            <div className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-border pt-4 dark:border-white/10">
+              <p className="text-sm font-bold text-foreground">Trusted by 100+ clients</p>
+              <p className="text-sm text-muted-foreground">Across 5+ countries worldwide</p>
             </div>
-
           </div>
-        </div>
-      </motion.div>
-    </div>
-  </section>
-);
 
-export default CTASection;
+          <ul aria-label="Contact options" className="min-w-0 space-y-3">
+            {contactMethods.map(({ icon: Icon, label, value, href, iconStyle }) => {
+              const ContactLink = href.startsWith("/") ? Link : "a";
+
+              return (
+                <li key={label}>
+                  <ContactLink href={href} data-home-card="" className={cn("group flex min-h-[4.25rem] items-center gap-2.5 rounded-[14px_5px_14px_5px] border border-border bg-background px-3 py-2.5 dark:border-[#2b4052] dark:bg-[#0e1e30] sm:gap-3", focus)}>
+                    <span data-home-card-icon="" className={cn("grid size-9 shrink-0 place-items-center rounded-[9px_4px_9px_4px] border sm:size-10", iconStyle)}>
+                      <Icon aria-hidden="true" size={17} strokeWidth={1.75} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-xs font-semibold text-muted-foreground">{label}</span>
+                      <span className="mt-0.5 block break-words text-sm font-bold leading-snug text-foreground sm:text-base">{value}</span>
+                    </span>
+                    <ArrowUpRight aria-hidden="true" size={15} className="shrink-0 text-muted-foreground group-hover:text-primary" />
+                  </ContactLink>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}

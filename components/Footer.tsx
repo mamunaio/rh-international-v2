@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Mail, Send, Linkedin, Facebook, Instagram, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { motion } from "framer-motion";
+import { footerSocial, quickLinks, serviceLinks, sisterCompanyUrl } from "@/data/footer";
 
 const XIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
@@ -11,32 +12,15 @@ const XIcon = (props: React.SVGProps<SVGSVGElement>) => (
   </svg>
 );
 
-const serviceLinks = [
-  { label: "Government Tenders", path: "/services/govt-tender" },
-  { label: "IT & Web Solutions", path: "/services/it-solution" },
-  { label: "European Visa Advisory", path: "/services/travel-consultation" },
-  { label: "Digital & E-Commerce", path: "/services/digital-service" },
-  { label: "Solar Panel Service", path: "/services/solar-panel" },
-];
-
-const quickLinks = [
-  { label: "Home", path: "/" },
-  { label: "Procurement", path: "/services" },
-  { label: "E-commerce Shop", path: "https://shop.rhinternationalsc.com/" },
-  { label: "Portfolio", path: "/portfolio" },
-  { label: "Global Presence", path: "/global-presence" },
-  { label: "Contact Us", path: "/contact" },
-];
-
 const legalLinks = [
   { label: "Privacy Policy", path: "#" },
   { label: "Terms & Conditions", path: "#" },
 ];
 
 const socialLinks = [
-  { icon: Linkedin, href: "https://www.linkedin.com/company/113504182", color: "hover:text-blue-500 hover:border-blue-500 hover:bg-blue-500/10 hover:shadow-[0_0_15px_rgba(59,130,246,0.5)]" },
+  { icon: Linkedin, href: footerSocial.linkedIn, color: "hover:text-blue-500 hover:border-blue-500 hover:bg-blue-500/10 hover:shadow-[0_0_15px_rgba(59,130,246,0.5)]" },
   { icon: XIcon, href: "#", color: "hover:text-white hover:border-white hover:bg-white/10 hover:shadow-[0_0_15px_rgba(255,255,255,0.5)]" },
-  { icon: Facebook, href: "https://www.facebook.com/people/RH-International-Sourcing-Center", color: "hover:text-blue-600 hover:border-blue-600 hover:bg-blue-600/10 hover:shadow-[0_0_15px_rgba(37,99,235,0.5)]" },
+  { icon: Facebook, href: footerSocial.facebook, color: "hover:text-blue-600 hover:border-blue-600 hover:bg-blue-600/10 hover:shadow-[0_0_15px_rgba(37,99,235,0.5)]" },
   { icon: Instagram, href: "#", color: "hover:text-pink-500 hover:border-pink-500 hover:bg-pink-500/10 hover:shadow-[0_0_15px_rgba(236,72,153,0.5)]" },
 ];
 
@@ -165,7 +149,7 @@ const Footer = () => {
         {/* --- SISTER CONCERN BADGE --- */}
         <div className="flex justify-center mt-12 mb-6 relative z-20">
           <motion.a 
-            href="http://netbanglaltd.com/"
+            href={sisterCompanyUrl}
             target="_blank"
             rel="noopener noreferrer"
             whileHover={{ scale: 1.02 }}

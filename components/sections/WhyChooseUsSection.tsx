@@ -1,6 +1,3 @@
-"use client";
-
-import { motion } from "framer-motion";
 import { Shield, Users, Clock, Award, Headphones, Globe, CheckCircle2 } from "lucide-react";
 
 const reasons = [
@@ -50,106 +47,55 @@ const reasons = [
 
 const trustBadges = ["ISO Certified Processes", "Government-Approved Vendor", "Multi-Currency Operations"];
 
-const WhyChooseUsSection = () => (
-  <section className="relative z-10 py-12 md:py-16 px-6 overflow-hidden">
-    {/* Ambient background */}
-    <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-[radial-gradient(ellipse,hsl(var(--primary)/0.03),transparent_70%)] pointer-events-none" />
-
-    <div className="max-w-6xl mx-auto">
-      {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8 mb-12 md:mb-16">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="max-w-2xl"
-        >
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-primary/20 bg-primary/5 mb-6">
-            <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-            <span className="text-xs text-primary font-semibold tracking-wider uppercase">Why Us</span>
-          </div>
+export default function WhyChooseUsSection() {
+  return (
+    <section
+      aria-labelledby="why-choose-us-heading"
+      className="relative z-10 px-5 py-14 sm:px-8 lg:py-20"
+    >
+      <div className="mx-auto max-w-[68rem]">
+        <div className="mb-7 grid items-end gap-5 sm:mb-9 lg:grid-cols-[1fr_auto] lg:gap-8">
           <h2
-            className="text-4xl md:text-5xl lg:text-[3.5rem] font-bold text-foreground tracking-tight leading-[1.1]"
-            style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+            id="why-choose-us-heading"
+            className="max-w-2xl text-balance text-[clamp(2rem,5vw,3.75rem)] font-bold leading-[1.06] tracking-[-0.035em] text-foreground"
           >
-            Why Businesses Choose{" "}
-            <span className="text-gradient-cyan">RH International</span>
+            Why Businesses Choose <span className="text-gradient-cyan">RH International</span>
           </h2>
-        </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.1 }}
-          className="flex flex-col gap-2.5 max-w-sm"
-        >
-          {trustBadges.map((item) => (
-            <div key={item} className="flex items-center gap-3">
-              <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
-              <span className="text-sm text-foreground/80 font-medium">{item}</span>
-            </div>
-          ))}
-        </motion.div>
-      </div>
+          <ul className="grid gap-2.5 rounded-[16px_5px_16px_5px] border border-border bg-card px-4 py-3.5 dark:border-[#2b4052] dark:bg-[#122235] sm:flex sm:flex-wrap sm:gap-x-5 lg:grid">
+            {trustBadges.map((item) => (
+              <li key={item} className="flex items-center gap-2.5 text-sm font-medium text-foreground/80">
+                <CheckCircle2 aria-hidden="true" size={16} className="shrink-0 text-primary" />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
 
-      {/* Bento grid — 3 columns, first two are tall */}
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {reasons.map((reason, i) => {
-          const Icon = reason.icon;
-          const isLarge = i < 2;
-          return (
-            <motion.div
-              key={reason.title}
-              initial={{ opacity: 0, y: 25 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-30px" }}
-              transition={{ duration: 0.5, delay: i * 0.07 }}
-              className={`group relative rounded-2xl border border-border/20 bg-card/30 backdrop-blur-sm overflow-hidden hover:border-primary/25 transition-all duration-600 ${isLarge ? "md:row-span-2 lg:row-span-1" : ""
-                }`}
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+          {reasons.map(({ icon: Icon, title, desc, stat, statLabel }) => (
+            <li
+              key={title}
+              data-home-card=""
+              className="grid h-full grid-rows-[auto_1fr_auto] gap-4 rounded-[20px_6px_20px_6px] border border-border bg-card p-5 shadow-[0_12px_28px_-22px_rgba(0,0,0,0.65)] dark:border-[#2b4052] dark:bg-[#122235] sm:p-6"
             >
-              {/* Hover gradient */}
-              <div className="absolute inset-0 bg-gradient-to-br from-primary/[0.05] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
-
-              <div className="relative z-10 p-7 h-full flex flex-col">
-                {/* Top row: icon + stat */}
-                <div className="flex items-start justify-between mb-6">
-                  <div className="w-12 h-12 rounded-2xl border border-primary/15 bg-primary/8 flex items-center justify-center group-hover:bg-primary/15 group-hover:border-primary/25 group-hover:scale-105 transition-all duration-500">
-                    <Icon className="w-5 h-5 text-primary" />
-                  </div>
-                  <div className="text-right">
-                    <div
-                      className="text-2xl font-bold text-gradient-cyan leading-none"
-                      style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-                    >
-                      {reason.stat}
-                    </div>
-                    <div className="text-[10px] text-muted-foreground/60 uppercase tracking-wider mt-1 font-medium">
-                      {reason.statLabel}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Content */}
-                <h3
-                  className="text-lg font-bold text-foreground mb-2.5 tracking-tight"
-                  style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-                >
-                  {reason.title}
-                </h3>
-                <p className="text-sm text-muted-foreground leading-relaxed flex-1">
-                  {reason.desc}
-                </p>
-
-                {/* Bottom accent line */}
-                <div className="mt-6 h-[2px] w-0 group-hover:w-full bg-gradient-to-r from-primary/40 to-transparent transition-all duration-700 rounded-full" />
+              <div data-home-card-icon="" className="grid size-11 place-items-center rounded-[12px_5px_12px_5px] border border-primary/25 bg-primary/10">
+                <Icon aria-hidden="true" size={21} strokeWidth={1.75} className="text-primary" />
               </div>
-            </motion.div>
-          );
-        })}
+              <div>
+                <h3 className="text-lg font-bold leading-tight tracking-tight text-foreground sm:text-xl">{title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{desc}</p>
+              </div>
+              <dl className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 border-t border-border pt-3.5 dark:border-white/10">
+                <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                  <dt className="order-2 text-xs font-medium text-muted-foreground">{statLabel}</dt>
+                  <dd className="order-1 text-2xl font-bold leading-none text-gradient-cyan sm:text-[1.75rem]">{stat}</dd>
+                </div>
+              </dl>
+            </li>
+          ))}
+        </ul>
       </div>
-    </div>
-  </section>
-);
-
-export default WhyChooseUsSection;
+    </section>
+  );
+}

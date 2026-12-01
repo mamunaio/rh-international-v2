@@ -3,6 +3,7 @@
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { useAdminGuard } from "@/hooks/use-admin-guard";
+import cardStyles from "@/components/HomepageCards.module.css";
 import { Loader2 } from "lucide-react";
 
 const AdminLayout = ({ children }: { children: React.ReactNode }) => {
@@ -20,19 +21,19 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <SidebarProvider>
-      <div className="min-h-screen flex w-full bg-background">
+      <div className={cardStyles.cards + " flex min-h-screen w-full bg-background"}>
         <AdminSidebar />
         <div className="flex-1 flex flex-col min-w-0">
-          <header className="h-14 flex items-center border-b border-border/30 px-4 bg-card/30 backdrop-blur-sm sticky top-0 z-30">
+          <header className="sticky top-0 z-30 flex h-16 items-center border-b border-border bg-card px-4 sm:px-6">
             <SidebarTrigger className="mr-4" />
             <h1
               className="text-sm font-bold text-foreground tracking-tight"
               style={{ fontFamily: "'Space Grotesk', sans-serif" }}
             >
-              Admin Dashboard
+              Admin <span className="text-gradient-cyan">Dashboard</span>
             </h1>
           </header>
-          <main className="flex-1 p-6 overflow-auto">
+          <main className="mx-auto w-full max-w-[90rem] flex-1 overflow-auto px-4 py-6 sm:px-6 lg:px-8">
             {children}
           </main>
         </div>

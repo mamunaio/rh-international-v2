@@ -1,15 +1,17 @@
 "use client";
 
-import Footer from "@/components/Footer";
-import Navbar from "@/components/Navbar";
-import { useToast } from "@/hooks/use-toast";
-import { Calendar } from "@/components/ui/calendar";
-import { motion, AnimatePresence } from "framer-motion";
-import { CalendarDays, CheckCircle2, ChevronRight, Clock, Mail, Send, User } from "lucide-react";
-import { Suspense, useEffect, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { ArrowRight, CheckCircle2, Mail } from "lucide-react";
+import { format, startOfDay } from "date-fns";
+import { Suspense, useEffect, useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
-import { format } from "date-fns";
+import HomepageFooter from "@/components/HomepageFooter";
+import Navbar from "@/components/Navbar";
+import { Calendar } from "@/components/ui/calendar";
+import cardStyles from "@/components/HomepageCards.module.css";
+import { cn } from "@/lib/utils";
+import { businessPhone, businessPhoneHref } from "@/data/contact";
 
 const bookingSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(100),
@@ -40,475 +42,285 @@ const services = [
 ];
 
 const timeSlots = [
-  "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM", 
-  "12:00 PM", "12:30 PM", "01:00 PM", "01:30 PM", 
-  "02:00 PM", "02:30 PM", "03:00 PM", "03:30 PM", 
+  "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM",
+  "12:00 PM", "12:30 PM", "01:00 PM", "01:30 PM",
+  "02:00 PM", "02:30 PM", "03:00 PM", "03:30 PM",
   "04:00 PM", "04:30 PM", "05:00 PM"
 ];
 
-const BookingContent = () => {
-  const searchParams = useSearchParams();
-  const expertParam = searchParams.get("expert");
-  
-  const { toast } = useToast();
-  const [date, setDate] = useState<Date | undefined>(new Date());
-  const [selectedTime, setSelectedTime] = useState<string | null>(null);
-  const [step, setStep] = useState(1);
-  const [sending, setSending] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [focusedField, setFocusedField] = useState<string | null>(null);
-  
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    company: "",
-    phone: "",
-    website: "",
-    service: "",
-    expert: (expertParam && experts.find(e => e.id === expertParam && !e.hidden)) ? expertParam : "any",
-    message: "",
-  });
 
-  const [bookedSlots, setBookedSlots] = useState<string[]>([]);
-  const [loadingSlots, setLoadingSlots] = useState(false);
+const inputs = [
+  { name: "name", label: "Full Name", autoComplete: "name", maxLength: 100 },
+  { name: "email", label: "Email", type: "email", autoComplete: "email", maxLength: 255 },
+  { name: "phone", label: "Phone / WhatsApp", type: "tel", autoComplete: "tel", maxLength: 20 },
+  { name: "company", label: "Company", autoComplete: "organization", maxLength: 100 },
+  { name: "website", label: "Website / LinkedIn (Optional)", maxLength: 255 },
+] as const;
+
+const heading = "text-balance font-bold leading-tight tracking-tight [font-family:'Space_Grotesk',sans-serif]";
+const panel = "rounded-[20px_7px_20px_7px] border border-border bg-card dark:border-[#2b4052] dark:bg-[#122235]";
+const focus = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary";
+const button = cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-[12px_5px_12px_5px] px-4 py-2.5 text-sm font-bold disabled:opacity-60", focus);
+const primary = "bg-primary text-primary-foreground hover:bg-primary/90";
+const secondary = "border border-border bg-background text-foreground hover:border-primary/60 hover:bg-primary/5";
+
+function BookingContent() {
+  const expertParam = useSearchParams().get("expert");
+  const [form, setForm] = useState({
+    name: "", email: "", phone: "", company: "", website: "", service: "", message: "",
+    expert: experts.find((expert) => expert.id === expertParam && !expert.hidden)?.id ?? "any",
+  });
+  type Field = keyof typeof form;
+  const [date, setDate] = useState<Date | undefined>(() => {
+    const today = startOfDay(new Date());
+    return today.getDay() === 5 ? undefined : today;
+  });
+  const [time, setTime] = useState<string | null>(null);
+  const [step, setStep] = useState(1);
+  const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
+  const [availability, setAvailability] = useState<{ key: string; slots: string[]; failed: boolean }>();
+  const [retry, setRetry] = useState(0);
+  const [sending, setSending] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const submitting = useRef(false);
+  const stepHeading = useRef<HTMLHeadingElement>(null);
+
+  const expert = experts.find(({ id }) => id === form.expert) ?? experts[2];
+  const dateKey = date ? format(date, "yyyy-MM-dd") : "";
+  const slotKey = [dateKey, expert.id, retry].join(":");
+  const currentAvailability = availability?.key === slotKey ? availability : undefined;
+  const loading = step === 2 && Boolean(dateKey) && !currentAvailability;
+  const bookedSlots = currentAvailability?.slots ?? [];
 
   useEffect(() => {
-    let cancelled = false;
+    if (step !== 2 || !dateKey) return;
     const controller = new AbortController();
+    const params = new URLSearchParams({ date: dateKey });
+    if (expert.id !== "any") params.set("expert", expert.name);
 
-    const fetchBookedSlots = async () => {
-      if (!date) {
-        setBookedSlots([]);
-        return;
-      }
-      setLoadingSlots(true);
+    async function checkAvailability() {
       try {
-        const dateOnly = format(date, 'yyyy-MM-dd');
-        const selectedExpert = experts.find((e) => e.id === form.expert);
-        const expertParam =
-          selectedExpert && selectedExpert.id !== 'any'
-            ? `&expert=${encodeURIComponent(selectedExpert.name)}`
-            : '';
-
-        const res = await fetch(`/api/booking?date=${dateOnly}${expertParam}`, {
-          cache: 'no-store',
-          signal: controller.signal,
-        });
-
-        if (cancelled) return;
-
-        if (res.ok) {
-          const data = await res.json();
-          if (!cancelled) {
-            const slots = Array.isArray(data.bookedSlots) ? data.bookedSlots : [];
-            setBookedSlots(slots);
-            setSelectedTime((prev) => (prev && slots.includes(prev) ? null : prev));
-          }
-        } else {
-          if (!cancelled) {
-            setBookedSlots([]);
-          }
-        }
-      } catch (err: unknown) {
-        if (err instanceof Error && err.name === 'AbortError') {
-          return;
-        }
-        if (!cancelled) {
-          console.error("Failed to fetch booked slots", err);
-          setBookedSlots([]);
-        }
-      } finally {
-        if (!cancelled) {
-          setLoadingSlots(false);
-        }
+        const response = await fetch("/api/booking?" + params, { cache: "no-store", signal: controller.signal });
+        if (!response.ok) throw new Error("Availability check failed");
+        const data = await response.json();
+        if (!Array.isArray(data.bookedSlots)) throw new Error("Invalid availability");
+        if (controller.signal.aborted) return;
+        const slots: string[] = data.bookedSlots;
+        setAvailability({ key: slotKey, slots, failed: false });
+        setTime((selected) => selected && slots.includes(selected) ? null : selected);
+      } catch {
+        if (!controller.signal.aborted) setAvailability({ key: slotKey, slots: [], failed: true });
       }
-    };
-
-    fetchBookedSlots();
-
-    return () => {
-      cancelled = true;
-      controller.abort();
-    };
-  }, [date, form.expert]);
-
-  const handleDateSelect = (newDate: Date | undefined) => {
-    setDate(newDate);
-    setSelectedTime(null);
-  };
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-    setErrors((prev) => ({ ...prev, [name]: "" }));
-    if (name === "expert") {
-      setSelectedTime(null);
     }
-  };
+    void checkAvailability();
+    return () => controller.abort();
+  }, [step, dateKey, expert.id, expert.name, slotKey]);
 
-  const handleNextStep = () => {
+  function updateField(name: Field, value: string) {
+    setForm((current) => ({ ...current, [name]: value }));
+    setErrors((current) => ({ ...current, [name]: undefined }));
+    if (name === "expert") {
+      setTime(null);
+      setAvailability(undefined);
+    }
+  }
+
+  function goToStep(next: number) {
+    setStep(next);
+    requestAnimationFrame(() => stepHeading.current?.focus());
+  }
+
+  function reviewDetails(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     const result = bookingSchema.safeParse(form);
     if (!result.success) {
-      const fieldErrors: Record<string, string> = {};
-      result.error.errors.forEach((err) => {
-        if (err.path[0]) fieldErrors[err.path[0] as string] = err.message;
-      });
-      setErrors(fieldErrors);
+      const fieldErrors = result.error.flatten().fieldErrors;
+      setErrors(Object.fromEntries(Object.entries(fieldErrors).map(([field, messages]) => [field, messages[0]])));
+      const first = Object.keys(fieldErrors)[0];
+      const control = event.currentTarget.elements.namedItem(first);
+      if (control instanceof HTMLElement) control.focus();
       return;
     }
-    setStep(2);
-  };
+    setErrors({});
+    setSubmitError("");
+    setAvailability(undefined);
+    goToStep(2);
+  }
 
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!date) {
-      toast({ title: "Select a Date", description: "Please select a preferred date for the meeting.", variant: "destructive" });
-      return;
-    }
-    if (!selectedTime) {
-      toast({ title: "Select a Time", description: "Please select a preferred time slot.", variant: "destructive" });
-      return;
-    }
-    if (bookedSlots.includes(selectedTime)) {
-      toast({
-        title: "Time Slot Unavailable",
-        description: "The selected time slot is already booked. Please choose another time.",
-        variant: "destructive",
-      });
-      setSelectedTime(null);
-      return;
-    }
-
+  async function confirmBooking(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submitting.current || !dateKey || !time || !currentAvailability || currentAvailability.failed || bookedSlots.includes(time)) return;
+    submitting.current = true;
     setSending(true);
-    
+    setSubmitError("");
+
     try {
-      const res = await fetch('/api/booking', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...form,
-          date: format(date, 'yyyy-MM-dd'),
-          time: selectedTime,
-          expert: experts.find(e => e.id === form.expert)?.name || form.expert,
-        })
+      const response = await fetch("/api/booking", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...form, date: dateKey, time, expert: expert.name }),
       });
-      
-      const data = await res.json();
-      
-      if (data.success) {
-        if (data.previewUrl) {
-          setPreviewUrl(data.previewUrl);
-        }
-        setStep(3); // Success step
+      const data = await response.json();
+      if (response.status === 409) {
+        setTime(null);
+        setRetry((attempt) => attempt + 1);
+        setSubmitError("That time is no longer available. Please choose another.");
+      } else if (response.ok && data.success) {
+        setPreviewUrl(typeof data.previewUrl === "string" ? data.previewUrl : null);
+        goToStep(3);
       } else {
-        toast({ title: "Error", description: data.error || "Failed to send booking request.", variant: "destructive" });
+        setSubmitError(typeof data.error === "string" ? data.error : "We couldn’t send your booking request. Please try again.");
       }
-    } catch (err) {
-      toast({ title: "Error", description: "Something went wrong.", variant: "destructive" });
+    } catch {
+      setSubmitError("We couldn’t send your booking request. Please try again.");
     } finally {
+      submitting.current = false;
       setSending(false);
     }
-  };
+  }
 
-  const inputClass = (name: string) =>
-    `w-full px-5 py-4 text-sm rounded-2xl bg-secondary/30 border text-foreground placeholder:text-muted-foreground/40 focus:outline-none transition-all duration-300 ${
-      focusedField === name
-        ? "border-primary/40 shadow-[0_0_20px_hsl(var(--primary)/0.15)] bg-secondary/60"
-        : errors[name]
-        ? "border-destructive/40"
-        : "border-border/25 hover:border-border/50"
-    }`;
+  function fieldProps(name: Field) {
+    const id = "booking-" + name;
+    return {
+      id, name, value: form[name],
+      "aria-invalid": Boolean(errors[name]),
+      "aria-describedby": errors[name] ? id + "-error" : undefined,
+      className: cn("w-full min-w-0 rounded-lg border bg-background px-3.5 py-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary", errors[name] ? "border-destructive" : "border-border"),
+      onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => updateField(name, event.target.value),
+    };
+  }
+
+  function fieldError(name: Field) {
+    return errors[name] && <p id={"booking-" + name + "-error"} className="mt-2 text-sm text-destructive">{errors[name]}</p>;
+  }
+
+  const label = "mb-2 block text-sm font-semibold text-foreground";
 
   return (
-    <div className="min-h-screen bg-background relative overflow-hidden flex flex-col">
-      <div className="fixed inset-0 mesh-gradient pointer-events-none opacity-60" />
-      <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-[radial-gradient(ellipse,hsl(var(--primary)/0.05),transparent_60%)] pointer-events-none blur-[120px]" />
-      <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-[radial-gradient(ellipse,hsl(var(--accent)/0.04),transparent_60%)] pointer-events-none blur-[100px]" />
-      
+    <div id="booking-top" className={cn(cardStyles.cards, "relative isolate min-h-screen overflow-x-clip bg-background")}>
       <Navbar />
+      <main className="bg-[radial-gradient(ellipse_at_top_right,hsl(var(--primary)/0.12),transparent_65%)] px-5 pb-12 pt-28 sm:px-8 lg:pb-16 lg:pt-32">
+        <div className="mx-auto max-w-[68rem]">
+          <h1 className={cn(heading, "text-[clamp(2.6rem,6vw,4.75rem)]")}>Book a <span className="text-gradient-cyan">Consultation</span></h1>
+          <p className="mb-7 mt-4 max-w-[56ch] leading-relaxed text-muted-foreground">Tell us what you’d like to discuss, then choose an available date and time.</p>
+          <ol aria-label="Booking progress" className="mb-5 grid grid-cols-3 gap-2">
+            {["Your details", "Date & time", "Confirmation"].map((text, index) => (
+              <li key={text} aria-current={step === index + 1 ? "step" : undefined} className={cn("rounded-lg border px-2 py-2.5 text-center text-xs font-semibold sm:text-sm", step === index + 1 ? "border-primary/60 bg-primary/10 text-primary" : "border-border bg-card text-muted-foreground")}>{text}</li>
+            ))}
+          </ol>
 
-      <main className="relative z-10 pt-32 pb-24 px-6 flex-1 flex flex-col items-center justify-center">
-        
-        <div className="text-center mb-12">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="inline-flex items-center gap-2.5 px-6 py-2.5 rounded-full border border-primary/25 bg-primary/10 backdrop-blur-md mb-6 shadow-[0_0_20px_hsl(var(--primary)/0.1)]"
-          >
-            <CalendarDays className="w-4 h-4 text-primary" />
-            <span className="text-xs text-primary font-bold tracking-[0.2em] uppercase">Schedule Meeting</span>
-          </motion.div>
-          
-          <h1 className="text-4xl md:text-6xl font-bold tracking-tight mb-4" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-            Book a <span className="text-gradient-cyan">Consultation</span>
-          </h1>
-          <p className="text-muted-foreground max-w-xl mx-auto">
-            Choose your preferred date and time to speak with our experts. All booking requests are sent directly to our official inbox.
-          </p>
-        </div>
-
-        <motion.div 
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="w-full max-w-5xl rounded-[2.5rem] border border-border/20 bg-card/30 backdrop-blur-xl shadow-2xl relative overflow-hidden"
-        >
-          <div className="absolute -inset-px rounded-[2.5rem] bg-gradient-to-br from-primary/20 via-primary/5 to-accent/20 opacity-0 group-hover:opacity-100 transition-opacity duration-700 blur-sm pointer-events-none" />
-          
-          <div className="relative p-2 md:p-4">
-            <AnimatePresence mode="wait">
-              
-              {/* STEP 1: Details */}
-              {step === 1 && (
-                <motion.div
-                  key="step1"
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -20 }}
-                  transition={{ duration: 0.3 }}
-                  className="p-8 md:p-10"
-                >
-                  <div className="flex items-center gap-4 mb-8">
-                    <div className="w-12 h-12 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center font-bold text-xl shadow-lg">1</div>
-                    <div>
-                      <h2 className="text-2xl font-bold text-foreground">Your Details</h2>
-                      <p className="text-sm text-muted-foreground">Tell us a bit about yourself and the project.</p>
+          <div className={cn(panel, "p-4 sm:p-7 lg:p-9")}>
+            {step === 1 && (
+              <form noValidate onSubmit={reviewDetails}>
+                <h2 ref={stepHeading} tabIndex={-1} className={cn(heading, "mb-5 text-2xl")}>Your <span className="text-gradient-cyan">Details</span></h2>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {inputs.map(({ name, label: text, maxLength, ...attributes }) => (
+                    <div key={name} className="min-w-0">
+                      <label htmlFor={"booking-" + name} className={label}>{text}</label>
+                      <input {...fieldProps(name)} {...attributes} maxLength={maxLength} required={name !== "website"} />
+                      {fieldError(name)}
                     </div>
+                  ))}
+                  <div className="min-w-0">
+                    <label htmlFor="booking-expert" className={label}>Expert Preference</label>
+                    <select {...fieldProps("expert")}>
+                      {experts.filter(({ hidden }) => !hidden).map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+                    </select>
                   </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                    <div>
-                      <label className="block text-xs font-bold text-foreground uppercase tracking-widest mb-3 ml-1">Name *</label>
-                      <input name="name" value={form.name} onChange={handleChange} className={inputClass("name")} placeholder="John Doe" />
-                      {errors.name && <p className="text-xs text-destructive mt-2 ml-1">{errors.name}</p>}
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-foreground uppercase tracking-widest mb-3 ml-1">Email *</label>
-                      <input name="email" type="email" value={form.email} onChange={handleChange} className={inputClass("email")} placeholder="john@company.com" />
-                      {errors.email && <p className="text-xs text-destructive mt-2 ml-1">{errors.email}</p>}
-                    </div>
+                  <div className="min-w-0 sm:col-span-2">
+                    <label htmlFor="booking-service" className={label}>Service Type</label>
+                    <select {...fieldProps("service")} required>
+                      <option value="">Select a service</option>
+                      {services.map((service) => <option key={service}>{service}</option>)}
+                    </select>
+                    {fieldError("service")}
                   </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                    <div>
-                      <label className="block text-xs font-bold text-foreground uppercase tracking-widest mb-3 ml-1">Phone / WhatsApp *</label>
-                      <input name="phone" value={form.phone} onChange={handleChange} className={inputClass("phone")} placeholder="+1 234 567 890" />
-                      {errors.phone && <p className="text-xs text-destructive mt-2 ml-1">{errors.phone}</p>}
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-foreground uppercase tracking-widest mb-3 ml-1">Company *</label>
-                      <input name="company" value={form.company} onChange={handleChange} className={inputClass("company")} placeholder="Your Company Ltd." />
-                      {errors.company && <p className="text-xs text-destructive mt-2 ml-1">{errors.company}</p>}
-                    </div>
+                  <div className="min-w-0 sm:col-span-2">
+                    <label htmlFor="booking-message" className={label}>Short Message</label>
+                    <textarea {...fieldProps("message")} required rows={4} maxLength={2000} />
+                    {fieldError("message")}
                   </div>
+                </div>
+                <div className="mt-5 flex justify-end">
+                  <button type="submit" data-home-button="" className={cn(button, primary)}>Continue to Scheduling <ArrowRight data-home-button-arrow="" aria-hidden="true" size={17} /></button>
+                </div>
+              </form>
+            )}
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                    <div>
-                      <label className="block text-xs font-bold text-foreground uppercase tracking-widest mb-3 ml-1">Website / LinkedIn (Optional)</label>
-                      <input name="website" value={form.website} onChange={handleChange} className={inputClass("website")} placeholder="https://example.com" />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-foreground uppercase tracking-widest mb-3 ml-1">Expert Preference</label>
-                      <div className="relative">
-                        <select name="expert" value={form.expert} onChange={handleChange} className={`${inputClass("expert")} appearance-none`}>
-                          {experts.filter(e => !e.hidden).map(e => <option key={e.id} value={e.id} className="bg-background text-foreground">{e.name} - {e.role}</option>)}
-                        </select>
-                        <User className="absolute right-5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="mb-6">
-                    <label className="block text-xs font-bold text-foreground uppercase tracking-widest mb-3 ml-1">Service Type *</label>
-                    <div className="relative">
-                      <select name="service" value={form.service} onChange={handleChange} className={`${inputClass("service")} appearance-none`}>
-                        <option value="" className="bg-background text-foreground">Select a service...</option>
-                        {services.map(s => <option key={s} value={s} className="bg-background text-foreground">{s}</option>)}
-                      </select>
-                    </div>
-                    {errors.service && <p className="text-xs text-destructive mt-2 ml-1">{errors.service}</p>}
-                  </div>
-
-                  <div className="mb-8">
-                    <label className="block text-xs font-bold text-foreground uppercase tracking-widest mb-3 ml-1">Short Message *</label>
-                    <textarea name="message" value={form.message} onChange={handleChange} rows={3} className={`${inputClass("message")} resize-none`} placeholder="Briefly describe what you'd like to discuss..." />
-                    {errors.message && <p className="text-xs text-destructive mt-2 ml-1">{errors.message}</p>}
-                  </div>
-
-                  <div className="flex justify-end">
-                    <button
-                      onClick={handleNextStep}
-                      className="px-8 py-4 bg-primary text-primary-foreground rounded-xl font-bold hover:bg-primary/90 hover:shadow-[0_0_30px_hsl(var(--primary)/0.3)] transition-all flex items-center gap-2"
-                    >
-                      Continue to Scheduling <ChevronRight className="w-5 h-5" />
-                    </button>
-                  </div>
-                </motion.div>
-              )}
-
-              {/* STEP 2: Calendar & Time */}
-              {step === 2 && (
-                <motion.form
-                  key="step2"
-                  onSubmit={handleSubmit}
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -20 }}
-                  transition={{ duration: 0.3 }}
-                  className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-border/20"
-                >
-                  {/* Left: Calendar */}
-                  <div className="p-8 md:p-10 flex flex-col items-center">
-                    <div className="flex items-center gap-4 mb-8 w-full">
-                      <div className="w-12 h-12 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center font-bold text-xl shadow-lg">2</div>
-                      <div>
-                        <h2 className="text-2xl font-bold text-foreground">Select Date</h2>
-                        <p className="text-sm text-muted-foreground">Pick a date for the meeting.</p>
-                      </div>
-                    </div>
-                    
-                    <div className="p-6 rounded-[2rem] bg-background/50 border border-border/40 shadow-inner">
-                      <Calendar
-                        mode="single"
-                        selected={date}
-                        onSelect={handleDateSelect}
-                        disabled={(date) => {
-                          const today = new Date();
-                          today.setHours(0, 0, 0, 0);
-                          return date < today || date.getDay() === 5; // Disable past and Fridays
-                        }}
-                        className="rounded-md"
-                        classNames={{
-                          head_cell: "text-muted-foreground font-normal text-[0.8rem] w-10",
-                          cell: "h-10 w-10 text-center text-sm p-0 relative focus-within:relative focus-within:z-20",
-                          day: "h-10 w-10 p-0 font-normal aria-selected:opacity-100 hover:bg-primary/20 rounded-full transition-colors",
-                          day_selected: "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground rounded-full shadow-[0_0_15px_hsl(var(--primary)/0.4)]",
-                          day_today: "bg-accent text-accent-foreground rounded-full",
-                          day_outside: "day-outside text-muted-foreground opacity-50 aria-selected:bg-transparent aria-selected:text-muted-foreground aria-selected:opacity-30",
-                          day_disabled: "text-muted-foreground opacity-50 hover:bg-transparent",
-                          day_hidden: "invisible",
-                        }}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Right: Time Slots & Submit */}
-                  <div className="p-8 md:p-10 flex flex-col h-full">
-                    <div className="flex items-center gap-2 mb-8 text-foreground">
-                      <Clock className="w-5 h-5 text-primary" />
-                      <h2 className="text-xl font-bold">
-                        {date ? format(date, "EEEE, MMMM do") : "Select a date"}
-                      </h2>
-                    </div>
-
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-8 flex-1 overflow-y-auto pr-2" style={{ maxHeight: '280px' }}>
-                      {timeSlots.map((time) => {
-                        const isBooked = bookedSlots.includes(time);
-                        return (
-                          <button
-                            key={time}
-                            type="button"
-                            disabled={isBooked}
-                            onClick={() => setSelectedTime(time)}
-                            className={`py-3 rounded-xl border font-semibold text-sm transition-all duration-300 ${
-                              isBooked
-                                ? "bg-secondary/10 border-border/10 text-muted-foreground/30 line-through cursor-not-allowed opacity-50"
-                                : selectedTime === time
-                                  ? "bg-primary border-primary text-primary-foreground shadow-[0_0_20px_hsl(var(--primary)/0.3)]"
-                                  : "bg-secondary/20 border-border/30 hover:border-primary/50 hover:bg-primary/10 text-foreground"
-                            }`}
-                          >
-                            {time}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <div className="flex gap-4">
-                      <button
-                        type="button"
-                        onClick={() => setStep(1)}
-                        className="px-6 py-4 rounded-xl font-bold border border-border/40 hover:bg-secondary transition-colors text-muted-foreground"
-                      >
-                        Back
-                      </button>
-                      <button
-                        type="submit"
-                        disabled={sending || !date || !selectedTime}
-                        className="flex-1 py-4 bg-primary text-primary-foreground rounded-xl font-bold hover:bg-primary/90 hover:shadow-[0_0_30px_hsl(var(--primary)/0.3)] transition-all flex items-center justify-center gap-2 disabled:opacity-50"
-                      >
-                        {sending ? "Processing..." : <><CheckCircle2 className="w-5 h-5" /> Confirm Booking</>}
-                      </button>
-                    </div>
-                  </div>
-                </motion.form>
-              )}
-
-              {/* STEP 3: Success */}
-              {step === 3 && (
-                <motion.div
-                  key="step3"
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="p-12 md:p-20 flex flex-col items-center text-center"
-                >
-                  <div className="w-24 h-24 rounded-full bg-accent/10 border border-accent/30 flex items-center justify-center mb-8 relative">
-                    <motion.div
-                      animate={{ scale: [1, 1.2, 1], opacity: [0.5, 0, 0.5] }}
-                      transition={{ duration: 2, repeat: Infinity }}
-                      className="absolute inset-0 rounded-full bg-accent/20"
+            {step === 2 && (
+              <form onSubmit={confirmBooking} aria-busy={sending}>
+                <h2 ref={stepHeading} tabIndex={-1} className={cn(heading, "mb-5 text-2xl")}>Choose a <span className="text-gradient-cyan">Date &amp; Time</span></h2>
+                <fieldset disabled={sending} className="grid min-w-0 gap-6 md:grid-cols-[auto_1fr] lg:gap-10">
+                  <div className="min-w-0">
+                    <Calendar
+                      mode="single"
+                      selected={date}
+                      onSelect={(next) => { setDate(next); setTime(null); setSubmitError(""); }}
+                      disabled={(day) => day < startOfDay(new Date()) || day.getDay() === 5}
+                      className="w-fit max-w-full rounded-lg border border-border bg-background p-0 sm:p-3"
+                      classNames={{ head_cell: "w-8 text-xs text-muted-foreground sm:w-9", cell: "relative size-8 p-0 text-center focus-within:z-10 sm:size-9", day: cn("size-8 rounded-md text-sm hover:bg-primary/10 sm:size-9", focus) }}
                     />
-                    <CheckCircle2 className="w-12 h-12 text-accent" />
                   </div>
-                  
-                  <h2 className="text-4xl font-bold text-foreground mb-4" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-                    Booking Request Sent!
-                  </h2>
-                  <p className="text-xl text-muted-foreground max-w-lg mb-8 leading-relaxed">
-                    Thank you, <strong className="text-foreground">{form.name}</strong>. Your consultation request for 
-                    <strong className="text-foreground"> {date && format(date, "MMM do")} at {selectedTime}</strong> has been sent directly to our official inbox. Our team will get back to you shortly.
-                  </p>
-                  
-                  {previewUrl && (
-                    <a
-                      href={previewUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mb-8 px-6 py-3 bg-primary/10 border border-primary/30 text-primary rounded-lg text-sm font-semibold hover:bg-primary/20 transition-colors flex items-center gap-2"
-                    >
-                      <Mail className="w-4 h-4" />
-                      Preview Email Design
-                    </a>
-                  )}
-                  
-                  <button
-                    onClick={() => {
-                      setStep(1);
-                      setForm({ ...form, name: "", message: "", company: "" });
-                      setSelectedTime(null);
-                      setPreviewUrl(null);
-                    }}
-                    className="px-8 py-4 bg-secondary text-foreground rounded-xl font-bold hover:bg-secondary/80 border border-border/30 transition-all"
-                  >
-                    Book Another Meeting
+                  <div className="min-w-0">
+                    <p className="mb-3 font-semibold">{date ? format(date, "EEEE, MMMM d") : "Select a date to see available times."}</p>
+                    {loading && <p role="status" className="mb-3 text-sm text-muted-foreground">Checking availability…</p>}
+                    {currentAvailability?.failed && (
+                      <div className="mb-3 flex flex-wrap items-center gap-2">
+                        <p role="alert" className="text-sm text-destructive">Availability couldn’t be loaded.</p>
+                        <button type="button" data-home-control="" className={cn(button, secondary)} onClick={() => setRetry((attempt) => attempt + 1)}>Retry</button>
+                      </div>
+                    )}
+                    {currentAvailability && !currentAvailability.failed && (
+                      <div role="group" aria-label="Available times" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                        {timeSlots.map((slot) => {
+                          const booked = bookedSlots.includes(slot);
+                          return (
+                            <button key={slot} type="button" data-home-control="" disabled={booked} aria-pressed={time === slot} aria-label={booked ? slot + " (booked)" : slot} onClick={() => { setTime(slot); setSubmitError(""); }} className={cn(button, "px-2", time === slot ? primary : secondary, booked && "line-through")}>{slot}</button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </fieldset>
+                {submitError && <p role="alert" className="mt-4 text-sm text-destructive">{submitError}</p>}
+                <div className="mt-6 flex flex-wrap justify-between gap-3">
+                  <button type="button" disabled={sending} data-home-button="" className={cn(button, secondary)} onClick={() => goToStep(1)}>Back</button>
+                  <button type="submit" disabled={sending || !time || !currentAvailability || currentAvailability.failed} data-home-button="" className={cn(button, primary)}>
+                    {sending ? "Sending…" : "Confirm Booking"} <CheckCircle2 aria-hidden="true" size={17} />
                   </button>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        </motion.div>
-      </main>
+                </div>
+              </form>
+            )}
 
-      <Footer />
+            {step === 3 && (
+              <section aria-labelledby="booking-confirmation-heading">
+                <CheckCircle2 aria-hidden="true" className="mb-4 size-9 text-primary" />
+                <h2 id="booking-confirmation-heading" ref={stepHeading} tabIndex={-1} className={cn(heading, "text-3xl")}>Booking Request <span className="text-gradient-cyan">Sent</span></h2>
+                <p className="mt-3 max-w-[56ch] leading-relaxed text-muted-foreground">
+                  Thank you, {form.name}. We received your request for {date && format(date, "MMMM d")} at {time}. Our team will follow up with you.
+                </p>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <button type="button" data-home-button="" className={cn(button, primary)} onClick={() => {
+                    setForm((current) => ({ ...current, name: "", message: "", company: "" }));
+                    setTime(null);
+                    setPreviewUrl(null);
+                    setAvailability(undefined);
+                    goToStep(1);
+                  }}>Book Another Meeting</button>
+                  {previewUrl && <a href={previewUrl} target="_blank" rel="noreferrer" data-home-button="" className={cn(button, secondary)}><Mail aria-hidden="true" size={17} /> Preview Email Design</a>}
+                </div>
+              </section>
+            )}
+          </div>
+          <p className="mt-5 text-sm text-muted-foreground">Need help scheduling? <a href={businessPhoneHref} className={cn("rounded-sm font-semibold text-primary hover:underline", focus)}>Call {businessPhone}</a> or <Link href="/contact" className={cn("rounded-sm font-semibold text-primary hover:underline", focus)}>contact our team</Link>.</p>
+        </div>
+      </main>
+      <HomepageFooter topHref="#booking-top" />
     </div>
   );
-};
+}
 
 export default function BookingPage() {
-  return (
-    <Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading...</div>}>
-      <BookingContent />
-    </Suspense>
-  );
+  return <Suspense fallback={<p className="p-8" role="status">Loading booking…</p>}><BookingContent /></Suspense>;
 }

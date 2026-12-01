@@ -1,57 +1,95 @@
-"use client";
-
-import { MapPin } from "lucide-react";
-import { motion } from "framer-motion";
-import { ArrowLeft } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight, ChevronRight, MapPin } from "lucide-react";
+import HomepageFooter from "@/components/HomepageFooter";
 import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import cardStyles from "@/components/HomepageCards.module.css";
 
-const locations = [
-  { city: "Dhaka", country: "Bangladesh", type: "Head Office", address: "Dhaka, Bangladesh" },
-  { city: "Dubai", country: "UAE", type: "Regional Office", address: "Dubai, United Arab Emirates" },
+const offices = [
+  { city: "Dhaka", country: "Bangladesh", role: "Head Office", address: "NVB Tower, 66 Rd No-9, Banani, Dhaka 1213", image: "/images/offices/dhaka.png", services: "Government tenders, IT, and consulting" },
+  { city: "Dubai", country: "UAE", role: "Branch Office", address: "57QQ+MJX, Business Bay, Dubai", image: "/images/offices/dubai.png", services: "Company setup, trade, and sourcing", href: "/services/dubai-office" },
+  { city: "Austin", country: "USA", role: "Corporate Office", address: "815 Brazos St Ste 500 Austin TX 78701, USA", image: "/images/offices/austin.png", services: "Global strategy and corporate partnerships" },
+  { city: "Gazipur", country: "Bangladesh", role: "Zone Office", address: "Mirer Bazar, Tongi - Kaliganj - Gorashal - Pachdona Rd.", image: "/images/offices/gazipur.png", services: "Packaging and logistics" },
 ];
 
-const Locations = () => {
+const container = "mx-auto w-full max-w-[68rem]";
+const section = "px-5 py-9 sm:px-8 lg:py-13";
+const heading = "text-balance font-bold leading-tight tracking-tight [font-family:'Space_Grotesk',sans-serif]";
+const panel = "rounded-[20px_7px_20px_7px] border border-border bg-card dark:border-[#2b4052] dark:bg-[#122235]";
+const focus = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary";
+const button = "inline-flex min-h-11 items-center justify-center gap-2 rounded-[12px_5px_12px_5px] px-5 py-2.5 text-sm font-bold";
+
+export default function Locations() {
   return (
-    <div className="min-h-screen bg-background relative overflow-hidden">
-      <div className="fixed inset-0 mesh-gradient pointer-events-none" />
+    <div id="service-locations-top" className={cardStyles.cards + " relative isolate min-h-screen overflow-x-clip bg-background"}>
       <Navbar />
-
-      <section className="relative z-10 pt-28 pb-12 md:pb-16 px-6">
-        <div className="max-w-5xl mx-auto">
-          <Link href="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors mb-8">
-            <ArrowLeft className="w-4 h-4" /> Back to Home
-          </Link>
-          <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
-            <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-6 glow-cyan-sm">
-              <MapPin className="w-7 h-7 text-primary" />
+      <main className="relative z-10">
+        <section aria-labelledby="locations-heading" className="bg-[radial-gradient(ellipse_at_top_right,hsl(var(--primary)/0.10),transparent_68%)] px-5 pb-9 pt-24 sm:px-8 lg:pb-13 lg:pt-28">
+          <div className={container}>
+            <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 text-sm text-muted-foreground lg:mb-7">
+              <Link href="/services" className={"inline-flex min-h-11 items-center hover:text-primary " + focus}>Services</Link>
+              <ChevronRight aria-hidden="true" size={15} />
+              <span aria-current="page" className="font-medium text-foreground">Office Locations</span>
+            </nav>
+            <div className={panel + " p-6 sm:p-9 lg:p-12"}>
+              <h1 id="locations-heading" className={heading + " text-[clamp(2.5rem,6vw,4.75rem)]"}>
+                Our <span className="text-gradient-cyan">Office Locations</span>
+              </h1>
+              <p className="mt-4 max-w-[56ch] leading-relaxed text-muted-foreground">
+                Find our offices in Bangladesh, the UAE, and the United States, and see what each location can help you with.
+              </p>
             </div>
-            <p className="text-primary text-sm tracking-[0.3em] uppercase mb-3">Our Presence</p>
-            <h1 className="text-4xl md:text-6xl font-bold text-foreground mb-6 tracking-tight" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Our Locations</h1>
-            <p className="text-base text-muted-foreground max-w-2xl">Strategically positioned across Asia and the Middle East for global reach.</p>
-          </motion.div>
-        </div>
-      </section>
+          </div>
+        </section>
 
-      <section className="relative z-10 py-12 md:py-16 px-6">
-        <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
-          {locations.map((loc, i) => (
-            <motion.div key={loc.city} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.15, duration: 0.6 }}
-              className="p-8 rounded-2xl bg-card/40 backdrop-blur-sm gradient-border hover:bg-card/60 transition-colors"
-            >
-              <div className="w-3 h-3 rounded-full bg-primary mb-5 glow-cyan-sm" />
-              <h3 className="text-2xl font-bold text-foreground mb-1" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>{loc.city}</h3>
-              <p className="text-primary text-sm mb-3">{loc.type}</p>
-              <p className="text-muted-foreground text-sm">{loc.address}</p>
-            </motion.div>
-          ))}
-        </div>
-      </section>
+        <section aria-labelledby="office-directory-heading" className={section}>
+          <div className={container}>
+            <h2 id="office-directory-heading" className={heading + " mb-5 text-3xl lg:mb-7 lg:text-4xl"}>
+              Find an <span className="text-gradient-cyan">Office</span>
+            </h2>
+            <div className="grid gap-5 md:grid-cols-2">
+              {offices.map((office) => (
+                <article key={office.city} data-home-card="" className={panel + " flex flex-col overflow-hidden"}>
+                  <div className="relative aspect-[2/1] bg-muted">
+                    <Image src={office.image} alt="" fill sizes="(min-width: 1150px) 534px, (min-width: 768px) 50vw, 100vw" className="object-cover" />
+                  </div>
+                  <div className="flex flex-1 flex-col items-start p-5 sm:p-7">
+                    <p className="mb-2 text-xs font-bold tracking-widest text-primary uppercase">{office.role}</p>
+                    <h3 className={heading + " text-2xl"}>
+                      <span className="text-gradient-cyan">{office.city}</span>, {office.country}
+                    </h3>
+                    <p className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-foreground">
+                      <MapPin aria-hidden="true" size={17} className="mt-0.5 shrink-0 text-primary" /> {office.address}
+                    </p>
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{office.services}</p>
+                    {office.href && (
+                      <Link href={office.href} className={"mt-4 inline-flex min-h-11 items-center gap-2 rounded text-sm font-semibold text-primary hover:underline " + focus}>
+                        Explore Dubai Office <ArrowRight aria-hidden="true" size={16} />
+                      </Link>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
 
-      <Footer />
+        <section aria-labelledby="locations-contact-heading" className={section}>
+          <div className={container + " " + panel + " p-6 sm:p-9"}>
+            <h2 id="locations-contact-heading" className={heading + " text-3xl lg:text-4xl"}>
+              Connect with <span className="text-gradient-cyan">Our Team</span>
+            </h2>
+            <p className="mt-3 max-w-[60ch] leading-relaxed text-muted-foreground">
+              Tell us which office or service you’re interested in so we can direct your inquiry.
+            </p>
+            <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <Link href="/contact" data-home-button="" className={button + " bg-primary text-primary-foreground hover:bg-primary/90 " + focus}>Contact Us</Link>
+              <Link href="/global-presence" data-home-button="" className={button + " border border-border hover:bg-primary/5 " + focus}>Explore Our Global Presence</Link>
+            </div>
+          </div>
+        </section>
+      </main>
+      <HomepageFooter topHref="#service-locations-top" />
     </div>
   );
-};
-
-export default Locations;
+}
