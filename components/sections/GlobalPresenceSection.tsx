@@ -1,7 +1,13 @@
 "use client";
 
-import { businessPhone, businessPhoneHref } from "@/data/contact";
+import {
+  businessPhone,
+  businessPhoneHref,
+  internationalWeChat,
+  internationalWeChatHref,
+} from "@/data/contact";
 import { Building2, MapPin, Phone, Mail, Globe } from "lucide-react";
+import { WeChatIcon } from "@/components/icons/WeChatIcon";
 import MarketGlobe from "@/components/MarketGlobe";
 
 const offices = [
@@ -9,6 +15,9 @@ const offices = [
     city: "Austin, USA",
     label: "Corporate Office",
     address: "815 Brazos St Ste 500 Austin TX 78701, USA",
+    contactType: "wechat" as const,
+    phone: internationalWeChat,
+    phoneHref: internationalWeChatHref,
     email: "info@rhinternationalsc.com",
     timezone: "CST / GMT-6",
     services: ["Global Strategy", "Corporate Partnerships", "Investments"],
@@ -23,6 +32,9 @@ const offices = [
     city: "Dubai, UAE",
     label: "Branch Office",
     address: "57QQ+MJX, Business Bay, Dubai",
+    contactType: "wechat" as const,
+    phone: internationalWeChat,
+    phoneHref: internationalWeChatHref,
     email: "info@rhinternationalsc.com",
     timezone: "GMT+4",
     services: ["Corporate Setup", "Trade Facilitation"],
@@ -37,6 +49,9 @@ const offices = [
     city: "Dhaka, Bangladesh",
     label: "Head Office",
     address: "NVB Tower, 66 Rd No-9, Banani, Dhaka 1213",
+    contactType: "phone" as const,
+    phone: businessPhone,
+    phoneHref: businessPhoneHref,
     email: "info@rhinternationalsc.com",
     timezone: "GMT+6",
     services: ["Govt Tenders", "IT & Digital", "Consultation"],
@@ -51,6 +66,9 @@ const offices = [
     city: "Gazipur, Bangladesh",
     label: "Zone Office",
     address: "Mirer Bazar, Tongi - Kaliganj - Gorashal - Pachdona Rd.",
+    contactType: "phone" as const,
+    phone: businessPhone,
+    phoneHref: businessPhoneHref,
     email: "info@rhinternationalsc.com",
     timezone: "GMT+6",
     services: ["Packaging", "Logistics"],
@@ -152,8 +170,19 @@ const GlobalPresenceSection = ({ standalone = false }: { standalone?: boolean })
                     {office.address}
                   </div>
                   <div className="flex items-center gap-3 text-sm text-gray-200">
-                    <Phone aria-hidden="true" className={"w-4 h-4 shrink-0 " + office.iconColor} />
-                    <a href={businessPhoneHref} className={contactLink}>{businessPhone}</a>
+                    {office.contactType === "wechat" ? (
+                      <WeChatIcon className={"w-4 h-4 shrink-0 " + office.iconColor} />
+                    ) : (
+                      <Phone aria-hidden="true" className={"w-4 h-4 shrink-0 " + office.iconColor} />
+                    )}
+                    <a
+                      href={office.phoneHref}
+                      className={contactLink}
+                      aria-label={office.contactType === "wechat" ? `WeChat ${office.phone}` : `Phone ${office.phone}`}
+                      title={office.contactType === "wechat" ? `WeChat: ${office.phone}` : undefined}
+                    >
+                      {office.phone}
+                    </a>
                   </div>
                   <div className="flex items-center gap-3 text-sm text-gray-200">
                     <Mail className={`w-4 h-4 shrink-0 ${office.iconColor}`} />

@@ -8,7 +8,14 @@ import { z } from "zod";
 import HomepageFooter from "@/components/HomepageFooter";
 import Navbar from "@/components/Navbar";
 import cardStyles from "@/components/HomepageCards.module.css";
-import { businessPhone, businessPhoneHref, businessWhatsAppHref } from "@/data/contact";
+import {
+  businessPhone,
+  businessPhoneHref,
+  businessWhatsAppHref,
+  internationalWeChat,
+  internationalWeChatHref,
+} from "@/data/contact";
+import { WeChatIcon } from "@/components/icons/WeChatIcon";
 import { cn } from "@/lib/utils";
 
 const contactSchema = z.object({
@@ -30,6 +37,9 @@ const globalOffices = [
     city: "Austin, USA",
     label: "Corporate Office",
     address: "815 Brazos St Ste 500 Austin TX 78701, USA",
+    contactType: "wechat" as const,
+    phone: internationalWeChat,
+    phoneHref: internationalWeChatHref,
     email: "info@rhinternationalsc.com",
     timezone: "CST / GMT-6",
     image: "/images/offices/austin.png",
@@ -38,6 +48,9 @@ const globalOffices = [
     city: "Dubai, UAE",
     label: "Branch Office",
     address: "57QQ+MJX, Business Bay, Dubai",
+    contactType: "wechat" as const,
+    phone: internationalWeChat,
+    phoneHref: internationalWeChatHref,
     email: "info@rhinternationalsc.com",
     timezone: "GMT+4",
     image: "/images/offices/dubai.png",
@@ -46,6 +59,9 @@ const globalOffices = [
     city: "Dhaka, Bangladesh",
     label: "Head Office",
     address: "NVB Tower, 66 Rd No-9, Banani, Dhaka 1213",
+    contactType: "phone" as const,
+    phone: businessPhone,
+    phoneHref: businessPhoneHref,
     email: "info@rhinternationalsc.com",
     timezone: "GMT+6",
     image: "/images/offices/dhaka.png",
@@ -54,6 +70,9 @@ const globalOffices = [
     city: "Gazipur, Bangladesh",
     label: "Zone Office",
     address: "Mirer Bazar, Tongi - Kaliganj - Gorashal - Pachdona Rd.",
+    contactType: "phone" as const,
+    phone: businessPhone,
+    phoneHref: businessPhoneHref,
     email: "info@rhinternationalsc.com",
     timezone: "GMT+6",
     image: "/images/offices/gazipur.png",
@@ -221,7 +240,21 @@ export default function Contact() {
                     <h3 className={cn(heading, "mb-3 mt-1 text-xl")}><span className="text-gradient-cyan">{office.city}</span></h3>
                     <p className="mb-3 flex items-start gap-2 text-sm text-muted-foreground"><MapPin size={15} aria-hidden="true" className="mt-0.5 shrink-0 text-primary" />{office.address}</p>
                     <div className="mt-auto grid gap-2">
-                      <div className="flex items-center gap-2"><Phone size={15} aria-hidden="true" className="shrink-0 text-primary" /><a href={businessPhoneHref} className={officeLink}>{businessPhone}</a></div>
+                      <div className="flex items-center gap-2">
+                        {office.contactType === "wechat" ? (
+                          <WeChatIcon className="h-[15px] w-[15px] shrink-0 text-primary" />
+                        ) : (
+                          <Phone size={15} aria-hidden="true" className="shrink-0 text-primary" />
+                        )}
+                        <a
+                          href={office.phoneHref}
+                          className={officeLink}
+                          aria-label={office.contactType === "wechat" ? `WeChat ${office.phone}` : `Phone ${office.phone}`}
+                          title={office.contactType === "wechat" ? `WeChat: ${office.phone}` : undefined}
+                        >
+                          {office.phone}
+                        </a>
+                      </div>
                       <div className="flex items-center gap-2"><Mail size={15} aria-hidden="true" className="shrink-0 text-primary" /><a href={"mailto:" + office.email} className={officeLink}>{office.email}</a></div>
                     </div>
                   </div>
